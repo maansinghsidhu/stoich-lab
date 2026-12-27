@@ -1,0 +1,6 @@
+Rilis komersial awal StoichLab v1.0.0:
+- Meja kerja multi-kartu peralatan gelas ilmiah presisi dengan rel dimensional langsung
+- Parser massa molar offline (hidrat & tanda kurung bersarang), penyeimbang reaksi Gauss-Jordan, & langkah reagen pembatas
+- Kanvas S-kurva titrasi pH interaktif dengan penelusuran garis bidik titik ekuivalen
+- Tabel Periodik 118 unsur dengan kanvas orbital cangkang elektron Bohr beranimasi
+- Pintasan aplikasi dinamis & widget layar beranda Jetpack Glance

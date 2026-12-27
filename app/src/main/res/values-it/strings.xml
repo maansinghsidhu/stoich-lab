@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">StoichLab Banco Rapido</string>
+    <string name="widget_description">Mostra la massa molare recente e il punto di equivalenza della titolazione</string>
+
+    <string name="shortcut_molar_short">Massa Molare</string>
+    <string name="shortcut_molar_long">Analizzatore di Massa Molare</string>
+    <string name="shortcut_limiting_short">Limitante</string>
+    <string name="shortcut_limiting_long">Laboratorio Reagente Limitante</string>
+    <string name="shortcut_orbital_short">Orbitali</string>
+    <string name="shortcut_orbital_long">Laboratorio Gusci Periodici</string>
+    <string name="shortcut_titration_short">Titolazione</string>
+    <string name="shortcut_titration_long">Laboratorio Curve di Titolazione</string>
+
+    <string name="nav_stoich">Stechiometria</string>
+    <string name="nav_titration">Titolazione</string>
+    <string name="nav_orbitals">Orbitali</string>
+    <string name="nav_workbooks">Quaderni</string>
+
+    <string name="rail_formula_label">Formula</string>
+    <string name="rail_limiting_label">Limitante</string>
+    <string name="rail_eq_label">Veq</string>
+
+    <string name="stoich_molar_card_title">Massa Molare &amp; Analizzatore di Formula</string>
+    <string name="stoich_molar_input_label">Formula chimica (es. CuSO4·5H2O)</string>
+    <string name="stoich_molar_parse_btn">Analizza Formula</string>
+    <string name="stoich_molar_mass_unit">%1$.3f g/mol</string>
+    <string name="stoich_molar_save_btn">Salva nel Quaderno</string>
+    <string name="stoich_molar_error_empty">Inserisci una formula chimica valida come H2O o Ca3(PO4)2.</string>
+    <string name="stoich_element_breakdown">Composizione Elementare</string>
+
+    <string name="stoich_balancer_card_title">Bilanciatore di Reazioni &amp; Reagente Limitante</string>
+    <string name="stoich_equation_label">Equazione di reazione (usa -&gt; o =)</string>
+    <string name="stoich_balance_btn">Bilancia &amp; Risolvi</string>
+    <string name="stoich_balanced_header">Equazione Bilanciata</string>
+    <string name="stoich_reactant_mass_label">Massa (g)</string>
+    <string name="stoich_actual_yield_label">Resa effettiva di %1$s (g)</string>
+    <string name="stoich_limiting_badge">Reagente Limitante: %1$s</string>
+    <string name="stoich_theoretical_yield">Resa Teorica: %1$.3f g (%2$.4f mol)</string>
+    <string name="stoich_percent_yield">Resa Percentuale: %1$.2f%%</string>
+    <string name="stoich_dimensional_steps">Passaggi di Analisi Dimensionale</string>
+    <string name="stoich_share_csv_btn">Condividi Foglio di Lavoro CSV</string>
+    <string name="stoich_save_preset_btn">Salva Reazione</string>
+
+    <string name="stoich_ai_card_title">Laboratorio AI Foto-Stechiometria</string>
+    <string name="stoich_ai_card_subtitle">Estrai reagenti, masse e controlli d'errore da note di laboratorio o foto tramite Gemini 2.5 Flash.</string>
+    <string name="stoich_ai_pick_photo">Scegli Foto Lab</string>
+    <string name="stoich_ai_analyze_text">Analizza Problema</string>
+    <string name="stoich_ai_notes_label">Osservazione di laboratorio o prompt di stechiometria</string>
+    <string name="stoich_ai_apply_btn">Applica al Banco</string>
+    <string name="stoich_ai_loading">Analisi stechiometrica con Gemini in corso...</string>
+    <string name="stoich_ai_offline_note">Parser deterministico offline attivo — pronto senza rete.</string>
+
+    <string name="titration_title">Tracciatore Curva S Titolazione pH</string>
+    <string name="titration_system_label">Sistema Acido-Base</string>
+    <string name="titration_mode_strong_acid">Acido Forte + Base Forte (HCl + NaOH)</string>
+    <string name="titration_mode_weak_acid">Acido Debole + Base Forte (CH3COOH + NaOH)</string>
+    <string name="titration_mode_weak_base">Base Debole + Acido Forte (NH3 + HCl)</string>
+    <string name="titration_mode_diprotic">Sovrapposizione Diprotica (H2C2O4 + NaOH)</string>
+    <string name="titration_analyte_molarity">Analita M (mol/L)</string>
+    <string name="titration_analyte_volume">Analita V (mL)</string>
+    <string name="titration_titrant_molarity">Titolante M (mol/L)</string>
+    <string name="titration_eq_point_summary">Equivalenza: %1$.2f mL a pH %2$.2f</string>
+    <string name="titration_scrub_readout">Aggiunti %1$.2f mL · pH %2$.2f</string>
+    <string name="titration_indicator_label">Indicatore: %1$s</string>
+    <string name="titration_save_btn">Salva Titolazione</string>
+    <string name="titration_overlay_toggle">Sovrapposizione Diprotica (Pro)</string>
+    <string name="titration_canvas_desc">Canvas interattivo della curva di titolazione pH</string>
+    <string name="titration_scrub_hint">Trascina orizzontalmente sulla curva per ispezionare il pH a qualsiasi volume di titolante aggiunto.</string>
+
+    <string name="orbital_title">Tavola Periodica &amp; Laboratorio Orbitali Bohr</string>
+    <string name="orbital_search_label">Cerca elemento, simbolo o numero atomico</string>
+    <string name="orbital_filter_all">Tutti</string>
+    <string name="orbital_atomic_number">Z = %1$d</string>
+    <string name="orbital_atomic_mass">%1$.4f u</string>
+    <string name="orbital_valence_count">Elettroni di valenza: %1$d</string>
+    <string name="orbital_config_label">Configurazione di Aufbau</string>
+    <string name="orbital_shells_label">Occupazione Gusci (da K a Q)</string>
+    <string name="orbital_canvas_desc">Diagramma orbitale animato dei gusci elettronici di Bohr per %1$s</string>
+    <string name="orbital_empty_search">Nessun elemento corrisponde alla ricerca.</string>
+    <string name="orbital_reset_search">Cancella Ricerca</string>
+
+    <string name="workbooks_title">Quaderni di Laboratorio &amp; Sync</string>
+    <string name="workbooks_tab_experiments">Esperimenti</string>
+    <string name="workbooks_tab_titrations">Titolazioni</string>
+    <string name="workbooks_empty_title">Nessun quaderno salvato</string>
+    <string name="workbooks_empty_subtitle">Analizza una formula, bilancia una reazione o salva una curva di titolazione per creare il tuo archivio.</string>
+    <string name="workbooks_export_csv">Esporta CSV</string>
+    <string name="workbooks_export_json">Esporta JSON</string>
+    <string name="workbooks_export_pdf">Rapporto PDF (Pro)</string>
+    <string name="workbooks_import_json">Importa JSON</string>
+    <string name="workbooks_delete_action">Elimina</string>
+    <string name="workbooks_delete_confirm_title">Eliminare il record?</string>
+    <string name="workbooks_delete_confirm_body">Rimuovere %1$s da questo dispositivo?</string>
+
+    <string name="action_cancel">Annulla</string>
+    <string name="action_confirm">Conferma</string>
+    <string name="action_close">Chiudi</string>
+    <string name="action_open_pro">Passa a StoichLab Pro</string>
+
+    <string name="pro_sheet_title">Banco StoichLab Pro</string>
+    <string name="pro_sheet_subtitle">Sblocca estrazione foto lab con Gemini 2.5 Flash, sovrapposizioni diprotiche, report PDF e sync cloud.</string>
+    <string name="pro_plan_monthly">Pro Mensile</string>
+    <string name="pro_plan_yearly">Pro Annuale (Miglior Valore)</string>
+    <string name="pro_plan_lifetime">Sblocco Laboratorio a Vita</string>
+    <string name="pro_plan_monthly_price">4,99 € / mese</string>
+    <string name="pro_plan_yearly_price">29,99 € / anno</string>
+    <string name="pro_plan_lifetime_price">49,99 € una tantum</string>
+    <string name="pro_restore_btn">Ripristina Acquisti</string>
+    <string name="pro_active_badge">Pro Sbloccato</string>
+
+    <string name="settings_card_title">Preferenze Strumenti &amp; Sync</string>
+    <string name="settings_dynamic_color">Colore Dinamico Material You</string>
+    <string name="settings_theme_mode">Aspetto</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_light">Chiaro</string>
+    <string name="settings_theme_dark">Scuro</string>
+    <string name="settings_debug_pro_preview">Debug/Test Anteprima Pro</string>
+    <string name="settings_sync_title">Cloud Sync Multi-Dispositivo (Opzionale)</string>
+    <string name="settings_sign_in_google">Accedi con Google</string>
+    <string name="settings_sign_out">Disconnettiti</string>
+    <string name="settings_sync_now">Sincronizza Ora</string>
+    <string name="settings_sync_status_local">Modalità locale offline-first</string>
+    <string name="settings_sync_status_signed_in">Accesso effettuato come %1$s</string>
+    <string name="settings_privacy_policy">Informativa sulla Privacy</string>
+
+    <string name="widget_latest_label">Ultima Massa Molare</string>
+    <string name="widget_open_bench">Apri StoichLab</string>
+
+    <string name="msg_saved_workbook">Salvato nei Quaderni di Lab</string>
+    <string name="msg_saved_titration">Curva di titolazione salvata</string>
+    <string name="msg_export_ready">Foglio di lavoro pronto per la condivisione</string>
+    <string name="msg_import_done">Importati %1$d record di laboratorio</string>
+    <string name="msg_import_invalid">Importazione fallita: file non valido o troppo grande</string>
+    <string name="msg_sync_complete">Sincronizzati %1$d record con il cloud</string>
+    <string name="msg_billing_restored">Acquisti aggiornati</string>
+    <string name="msg_billing_unavailable">Play Billing non disponibile offline — usa l'anteprima di debug per testare Pro.</string>
+</resources>

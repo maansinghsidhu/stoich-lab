@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="molar_mass"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_molar"
+        android:shortcutShortLabel="@string/shortcut_molar_short"
+        android:shortcutLongLabel="@string/shortcut_molar_long">
+        <intent
+            android:action="com.northfield.stoichlab.SHORTCUT_MOLAR_MASS"
+            android:targetPackage="com.northfield.stoichlab"
+            android:targetClass="com.northfield.stoichlab.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="limiting_reagent"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_limiting"
+        android:shortcutShortLabel="@string/shortcut_limiting_short"
+        android:shortcutLongLabel="@string/shortcut_limiting_long">
+        <intent
+            android:action="com.northfield.stoichlab.SHORTCUT_LIMITING_REAGENT"
+            android:targetPackage="com.northfield.stoichlab"
+            android:targetClass="com.northfield.stoichlab.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="orbital_lab"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_orbital"
+        android:shortcutShortLabel="@string/shortcut_orbital_short"
+        android:shortcutLongLabel="@string/shortcut_orbital_long">
+        <intent
+            android:action="com.northfield.stoichlab.SHORTCUT_ORBITAL_LAB"
+            android:targetPackage="com.northfield.stoichlab"
+            android:targetClass="com.northfield.stoichlab.MainActivity" />
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,12 @@
+StoichLab è un potente laboratorio chimico offline-first per Android che unisce calcolatori di precisione e visualizzazioni interattive per studenti e professionisti.
+
+FUNZIONALITÀ PRINCIPALI:
+• Analizzatore di Massa Molare e Formule: Supporta parentesi nidificate e idrati (come CuSO4·5H2O e Ca3(PO4)2) con composizione percentuale elementare immediata.
+• Bilanciamento Reazioni e Reagente Limitante: Risolve equazioni redox e di combustione, individua il reagente limitante e mostra l'analisi dimensionale passo dopo passo.
+• Tracciatore Curva S Titolazione pH: Esamina sistemi acido-base forti e deboli con puntatore a croce del punto di equivalenza e indicatori.
+• Tavola Periodica a 118 Elementi e Orbitali di Bohr: Cerca tutti gli elementi, filtra per famiglia chimica e osserva le orbite elettroniche animate.
+• Quaderni di Laboratorio ed Esportazione CSV/JSON: Salva le reazioni offline ed esporta fogli di lavoro puliti.
+
+STOICHLAB PRO:
+• Foto-Stechiometria con Gemini 2.5 Flash: Estrai reagenti e masse da appunti o foto di laboratorio.
+• Sovrapposizione titolazione diprotica, report PDF brandizzati e sync cloud opzionale.

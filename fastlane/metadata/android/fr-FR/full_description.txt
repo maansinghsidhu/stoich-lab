@@ -1,0 +1,13 @@
+StoichLab est un établi de chimie de précision conçu pour la chimie générale, les laboratoires AP/IB et la stœchiométrie analytique — 100% hors ligne pour les calculs principaux, sans publicité ni inscription obligatoire.
+
+ÉTABLI PRINCIPAL (GRATUIT ET HORS LIGNE)
+• Analyseur de masse molaire et de formules : Prend en charge les parenthèses imbriquées, crochets de coordination et hydrates (tels que CuSO4·5H2O et Ca3(PO4)2) avec pourcentages massiques instantanés.
+• Équilibreur de réactions exact et réactif limitant : Utilise l'élimination exacte de Gauss-Jordan à matrice rationnelle pour équilibrer les réactions redox et de combustion, identifier le réactif limitant et afficher chaque étape d'analyse dimensionnelle.
+• Traceur interactif de courbes S de titrage pH : Faites défiler horizontalement sur les courbes d'acides/bases forts et faibles avec curseurs de point d'équivalence et plages d'indicateurs.
+• Labo périodique et orbital de Bohr à 118 éléments : Recherchez parmi les 118 éléments, filtrez par famille chimique et observez les orbites électroniques animées avec la notation d'Aufbau.
+• Cahiers de labo et export CSV/JSON : Enregistrez réactions et courbes hors ligne et exportez des feuilles CSV propres.
+
+STOICHLAB PRO (MISE À NIVEAU FACULTATIVE)
+• Labo de stœchiométrie photo par Gemini 2.5 Flash : Sélectionnez une photo de feuille de labo via le sélecteur d'images Android ou collez vos notes pour extraire réactifs, masses et vérifications d'erreurs.
+• Superposition de comparaison de titrage multiprotique : Comparez directement le comportement diprotique aux courbes monoprotiques.
+• Rapports de labo PDF personnalisés et synchro cloud chiffrée : Exportez des résumés de labo propres en PDF et synchronisez vos cahiers sur plusieurs appareils.

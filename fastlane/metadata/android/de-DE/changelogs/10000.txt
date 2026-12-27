@@ -1,0 +1,6 @@
+Erste kommerzielle Veröffentlichung von StoichLab v1.0.0:
+- Präzise wissenschaftliche Mehrkarten-Werkbank mit Live-Dimensionsschiene
+- Offline-Molmassenparser, Gauß-Jordan-Reaktionsausgleicher und limitierende Reagenzien
+- Interaktives pH-Titrations-Canvas mit Fadenkreuz
+- 118-Elemente-Periodensystem mit animiertem Bohr-Orbital-Canvas
+- Dynamische App-Verknüpfungen &amp; Glance-Home-Widget

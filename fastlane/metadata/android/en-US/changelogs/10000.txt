@@ -1,0 +1,6 @@
+Initial commercial release of StoichLab v1.0.0:
+- Precision Scientific Glassware multi-card workbench with live dimensional rail
+- Offline molar mass parser (hydrates & nested brackets), Gauss-Jordan reaction balancer, and limiting-reagent stepper
+- Interactive pH titration S-curve Canvas with equivalence-point crosshair scrub
+- 118-element Periodic Table with animated Bohr electron-shell orbital Canvas
+- Dynamic App Shortcuts & Jetpack Glance home widget

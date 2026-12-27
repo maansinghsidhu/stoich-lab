@@ -1,0 +1,12 @@
+StoichLab, öğrenciler ve kimyagerler için hassas hesaplayıcıları ve etkileşimli görselleştirmeleri birleştiren güçlü, çevrimdışı öncelikli bir Android kimya laboratuvarıdır.
+
+TEMEL YETENEKLER:
+• Mol Kütlesi &amp; Formül Ayrıştırıcı: İç içe parantezler ve hidratları (CuSO4·5H2O ve Ca3(PO4)2 gibi) anında element yüzdeleriyle destekler.
+• Kesin Reaksiyon Denklekleştirici &amp; Sınırlayıcı Bileşen: Redox ve yanma denklemlerini dengeler, sınırlayıcı reaktifi bulur ve boyutsal analiz adımlarını gösterir.
+• Etkileşimli pH Titrasyon Eğrisi Çizici: Güçlü/zayıf asit-baz sistemlerini canlı eşdeğerlik noktası göstergesiyle inceleyin.
+• 118 Elementli Periyodik Tablo &amp; Bohr Orbital Lab: Tüm elementleri arayın, kimyasal aileye göre filtreleyin ve animasyonlu elektron yörüngelerini izleyin.
+• Lab Çalışma Defterleri &amp; CSV/JSON Dışa Aktarma: Deneyleri çevrimdışı kaydedin ve temiz çalışma sayfaları dışa aktarın.
+
+STOICHLAB PRO:
+• Gemini 2.5 Flash Foto-Stökiyometri: Lab notlarından veya fotoğraflardan reaktifleri ve kütleleri otomatik çıkarın.
+• Diprotik titrasyon karşılaştırması, markalı PDF raporları ve şifreli bulut senkronizasyonu.

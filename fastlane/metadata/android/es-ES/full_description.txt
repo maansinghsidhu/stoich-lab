@@ -1,0 +1,13 @@
+StoichLab es un banco de trabajo de química de precisión diseñado para química general, laboratorios AP/IB y estequiometría analítica—100% capaz de funcionar sin conexión para cálculos principales, sin anuncios y sin obligación de registro.
+
+BANCO DE TRABAJO PRINCIPAL (GRATIS Y SIN CONEXIÓN)
+• Analizador de masa molar y fórmulas: Soporta paréntesis anidados, corchetes de coordinación e hidratos (como CuSO4·5H2O y Ca3(PO4)2) con porcentajes de masa elemental instantáneos.
+• Balanceador de reacciones exacto y reactivo limitante: Utiliza eliminación exacta de Gauss-Jordan con matriz racional para balancear ecuaciones redox y de combustión, determinar el reactivo limitante, calcular la masa en exceso y mostrar cada paso de análisis dimensional.
+• Graficador interactivo de curvas S de titulación de pH: Deslízate horizontalmente en curvas de ácidos/bases fuertes y débiles con lecturas en el punto de equivalencia y bandas de indicadores.
+• Laboratorio periódico y orbital de Bohr de 118 elementos: Busca en los 118 elementos, filtra por familia química y observa órbitas animadas de capas electrónicas junto con la notación de Aufbau exacta.
+• Cuadernos de laboratorio y exportación CSV/JSON: Guarda reacciones y curvas de titulación sin conexión y exporta hojas de cálculo CSV limpias.
+
+STOICHLAB PRO (ACTUALIZACIÓN OPCIONAL)
+• Laboratorio de estequiometría por foto con Gemini 2.5 Flash: Elige una foto de hoja de laboratorio mediante el selector de fotos de Android o pega notas para extraer reactivos, masas y comprobaciones de error.
+• Superposición de comparación de titulación multiprótica: Compara el comportamiento diprótico directamente con curvas monopróticas.
+• Reportes de laboratorio en PDF con marca y sincronización cifrada: Exporta resúmenes limpios en PDF y sincroniza cuadernos entre dispositivos.

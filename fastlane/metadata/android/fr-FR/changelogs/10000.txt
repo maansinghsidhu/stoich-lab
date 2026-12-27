@@ -1,0 +1,6 @@
+Version initiale de StoichLab v1.0.0 :
+- Établi multi-cartes de verrerie scientifique avec rail dimensionnel en direct
+- Analyseur de masse molaire hors ligne (hydrates et crochets imbriqués), équilibreur de Gauss-Jordan et guide de réactif limitant
+- Canevas interactif de courbe S de titrage pH avec réticule au point d'équivalence
+- Tableau périodique de 118 éléments avec canevas orbital de couches de Bohr animé
+- Raccourcis dynamiques et widget d'écran d'accueil Jetpack Glance

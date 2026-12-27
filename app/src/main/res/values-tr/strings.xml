@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">StoichLab Hızlı Tezgah</string>
+    <string name="widget_description">En son mol kütlenizi ve titrasyon eşdeğerlik noktasını gösterir</string>
+
+    <string name="shortcut_molar_short">Mol Kütlesi</string>
+    <string name="shortcut_molar_long">Mol Kütlesi Ayrıştırıcısı</string>
+    <string name="shortcut_limiting_short">Sınırlayıcı</string>
+    <string name="shortcut_limiting_long">Sınırlayıcı Bileşen Laboratuvarı</string>
+    <string name="shortcut_orbital_short">Orbitaller</string>
+    <string name="shortcut_orbital_long">Periyodik Katman Laboratuvarı</string>
+    <string name="shortcut_titration_short">Titrasyon</string>
+    <string name="shortcut_titration_long">Titrasyon Eğrisi Laboratuvarı</string>
+
+    <string name="nav_stoich">Stökiyometri</string>
+    <string name="nav_titration">Titrasyon</string>
+    <string name="nav_orbitals">Orbitaller</string>
+    <string name="nav_workbooks">Çalışma Defterleri</string>
+
+    <string name="rail_formula_label">Formül</string>
+    <string name="rail_limiting_label">Sınırlayıcı</string>
+    <string name="rail_eq_label">Veq</string>
+
+    <string name="stoich_molar_card_title">Mol Kütlesi &amp; Formül Ayrıştırıcısı</string>
+    <string name="stoich_molar_input_label">Kimyasal formül (örn. CuSO4·5H2O)</string>
+    <string name="stoich_molar_parse_btn">Formülü Ayrıştır</string>
+    <string name="stoich_molar_mass_unit">%1$.3f g/mol</string>
+    <string name="stoich_molar_save_btn">Çalışma Defterine Kaydet</string>
+    <string name="stoich_molar_error_empty">H2O veya Ca3(PO4)2 gibi geçerli bir kimyasal formül girin.</string>
+    <string name="stoich_element_breakdown">Elementel Bileşim</string>
+
+    <string name="stoich_balancer_card_title">Reaksiyon Denklekleştirici &amp; Sınırlayıcı Bileşen</string>
+    <string name="stoich_equation_label">Reaksiyon denklemi (-&gt; veya = kullanın)</string>
+    <string name="stoich_balance_btn">Denkleştir &amp; Çöz</string>
+    <string name="stoich_balanced_header">Denkleştirilmiş Denklem</string>
+    <string name="stoich_reactant_mass_label">Kütle (g)</string>
+    <string name="stoich_actual_yield_label">%1$s gerçeğe uygun verimi (g)</string>
+    <string name="stoich_limiting_badge">Sınırlayıcı Bileşen: %1$s</string>
+    <string name="stoich_theoretical_yield">Teorik Verim: %1$.3f g (%2$.4f mol)</string>
+    <string name="stoich_percent_yield">Yüzde Verim: %1$.2f%%</string>
+    <string name="stoich_dimensional_steps">Boyutsal Analiz Adımları</string>
+    <string name="stoich_share_csv_btn">CSV Çalışma Sayfasını Paylaş</string>
+    <string name="stoich_save_preset_btn">Reaksiyonu Kaydet</string>
+
+    <string name="stoich_ai_card_title">Yapay Zeka Foto-Stökiyometri Laboratuvarı</string>
+    <string name="stoich_ai_card_subtitle">Gemini 2.5 Flash ile laboratuvar notlarından veya fotoğraflardan reaktifleri, kütleleri ve verim hatalarını çıkarın.</string>
+    <string name="stoich_ai_pick_photo">Lab Fotoğrafı Seç</string>
+    <string name="stoich_ai_analyze_text">Problemi Analiz Et</string>
+    <string name="stoich_ai_notes_label">Laboratuvar gözlemi veya yazılı stökiyometri komutu</string>
+    <string name="stoich_ai_apply_btn">Çalışma Tezgahına Uygula</string>
+    <string name="stoich_ai_loading">Gemini ile stökiyometri analizi yapılıyor...</string>
+    <string name="stoich_ai_offline_note">Çevrimdışı deterministik ayrıştırıcı aktif — ağ bağlantısı olmadan hazır.</string>
+
+    <string name="titration_title">pH Titrasyon S-Eğrisi Çizici</string>
+    <string name="titration_system_label">Asit-Baz Sistemi</string>
+    <string name="titration_mode_strong_acid">Kuvvetli Asit + Kuvvetli Baz (HCl + NaOH)</string>
+    <string name="titration_mode_weak_acid">Zayıf Asit + Kuvvetli Baz (CH3COOH + NaOH)</string>
+    <string name="titration_mode_weak_base">Zayıf Baz + Kuvvetli Asit (NH3 + HCl)</string>
+    <string name="titration_mode_diprotic">Diprotik Karşılaştırma (H2C2O4 + NaOH)</string>
+    <string name="titration_analyte_molarity">Analit M (mol/L)</string>
+    <string name="titration_analyte_volume">Analit V (mL)</string>
+    <string name="titration_titrant_molarity">Titrant M (mol/L)</string>
+    <string name="titration_eq_point_summary">Eşdeğerlik: %1$.2f mL, pH %2$.2f</string>
+    <string name="titration_scrub_readout">Eklenen %1$.2f mL · pH %2$.2f</string>
+    <string name="titration_indicator_label">İndikatör: %1$s</string>
+    <string name="titration_save_btn">Titrasyonu Kaydet</string>
+    <string name="titration_overlay_toggle">Diprotik Karşılaştırma Katmanı (Pro)</string>
+    <string name="titration_canvas_desc">Etkileşimli pH titrasyon eğrisi tuvali</string>
+    <string name="titration_scrub_hint">Eklenen herhangi bir titrant hacmindeki pH'ı incelemek için eğri üzerinde yatay olarak kaydırın.</string>
+
+    <string name="orbital_title">Periyodik Tablo &amp; Bohr Katman Laboratuvarı</string>
+    <string name="orbital_search_label">Element, sembol veya atom numarası ara</string>
+    <string name="orbital_filter_all">Tümü</string>
+    <string name="orbital_atomic_number">Z = %1$d</string>
+    <string name="orbital_atomic_mass">%1$.4f u</string>
+    <string name="orbital_valence_count">Değerlik e⁻: %1$d</string>
+    <string name="orbital_config_label">Aufbau Konfigürasyonu</string>
+    <string name="orbital_shells_label">Katman Dağılımı (K - Q)</string>
+    <string name="orbital_canvas_desc">%1$s için animasyonlu Bohr elektron katman orbital diyagramı</string>
+    <string name="orbital_empty_search">Aramanızla eşleşen element bulunamadı.</string>
+    <string name="orbital_reset_search">Aramayı Temizle</string>
+
+    <string name="workbooks_title">Lab Çalışma Defterleri &amp; Sync</string>
+    <string name="workbooks_tab_experiments">Deneyler</string>
+    <string name="workbooks_tab_titrations">Titrasyonlar</string>
+    <string name="workbooks_empty_title">Henüz kayıtlı çalışma defteri yok</string>
+    <string name="workbooks_empty_subtitle">Çevrimdışı laboratuvar arşivinizi oluşturmak için bir formül ayrıştırın, reaksiyon denkleştirin veya titrasyon kaydedin.</string>
+    <string name="workbooks_export_csv">CSV Dışa Aktar</string>
+    <string name="workbooks_export_json">JSON Dışa Aktar</string>
+    <string name="workbooks_export_pdf">PDF Raporu (Pro)</string>
+    <string name="workbooks_import_json">JSON İçe Aktar</string>
+    <string name="workbooks_delete_action">Sil</string>
+    <string name="workbooks_delete_confirm_title">Lab Kaydı Silinsin mi?</string>
+    <string name="workbooks_delete_confirm_body">%1$s bu cihazdan kaldırılsın mı?</string>
+
+    <string name="action_cancel">İptal</string>
+    <string name="action_confirm">Onayla</string>
+    <string name="action_close">Kapat</string>
+    <string name="action_open_pro">StoichLab Pro'ya Yükselt</string>
+
+    <string name="pro_sheet_title">StoichLab Pro Çalışma Tezgahı</string>
+    <string name="pro_sheet_subtitle">Gemini 2.5 Flash lab fotoğraftan veri çıkarma, diprotik titrasyon katmanları, PDF raporları ve bulut senkronizasyonunu açın.</string>
+    <string name="pro_plan_monthly">Aylık Pro</string>
+    <string name="pro_plan_yearly">Yıllık Pro (En İyi Değer)</string>
+    <string name="pro_plan_lifetime">Ömür Boyu Lab Kilidi</string>
+    <string name="pro_plan_monthly_price">149,99 ₺ / ay</string>
+    <string name="pro_plan_yearly_price">899,99 ₺ / yıl</string>
+    <string name="pro_plan_lifetime_price">1.499,99 ₺ tek seferlik</string>
+    <string name="pro_restore_btn">Satın Alımları Geri Yükle</string>
+    <string name="pro_active_badge">Pro Aktif</string>
+
+    <string name="settings_card_title">Cihaz Tercihleri &amp; Sync</string>
+    <string name="settings_dynamic_color">Material You Dinamik Renk</string>
+    <string name="settings_theme_mode">Görünüm</string>
+    <string name="settings_theme_system">Sistem</string>
+    <string name="settings_theme_light">Açık</string>
+    <string name="settings_theme_dark">Koyu</string>
+    <string name="settings_debug_pro_preview">Pro Önizlemesini Test Et / Debug</string>
+    <string name="settings_sync_title">Çoklu Cihaz Bulut Senkronizasyonu (İsteğe Bağlı)</string>
+    <string name="settings_sign_in_google">Google ile Giriş Yap</string>
+    <string name="settings_sign_out">Çıkış Yap</string>
+    <string name="settings_sync_now">Şimdi Eşitle</string>
+    <string name="settings_sync_status_local">Çevrimdışı öncelikli yerel mod</string>
+    <string name="settings_sync_status_signed_in">%1$s olarak oturum açıldı</string>
+    <string name="settings_privacy_policy">Gizlilik Politikası</string>
+
+    <string name="widget_latest_label">Son Mol Kütlesi</string>
+    <string name="widget_open_bench">StoichLab\'i Aç</string>
+
+    <string name="msg_saved_workbook">Lab Çalışma Defterine Kaydedildi</string>
+    <string name="msg_saved_titration">Titrasyon Eğrisi Kaydedildi</string>
+    <string name="msg_export_ready">Çalışma sayfası paylaşılmaya hazır</string>
+    <string name="msg_import_done">%1$d laboratuvar kaydı içe aktarıldı</string>
+    <string name="msg_import_invalid">İçe aktarma başarısız: geçersiz veya çok büyük dosya</string>
+    <string name="msg_sync_complete">%1$d kayıt bulutla eşitlendi</string>
+    <string name="msg_billing_restored">Satın alımlar yenilendi</string>
+    <string name="msg_billing_unavailable">Play Billing çevrimdışı kullanılamıyor — Pro özellikleri test etmek için Debug Önizlemesini kullanın.</string>
+</resources>

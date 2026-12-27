@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">StoichLab त्वरित बेंच</string>
+    <string name="widget_description">आपका नवीनतम मोलर द्रव्यमान और अनुमापन तुल्यता बिंदु दिखाता है</string>
+
+    <string name="shortcut_molar_short">मोलर द्रव्यमान</string>
+    <string name="shortcut_molar_long">मोलर द्रव्यमान पार्सर</string>
+    <string name="shortcut_limiting_short">सीमांत अभिकारक</string>
+    <string name="shortcut_limiting_long">सीमांत अभिकारक प्रयोगशाला</string>
+    <string name="shortcut_orbital_short">कक्षक</string>
+    <string name="shortcut_orbital_long">आवर्त सारणी कक्षक प्रयोगशाला</string>
+    <string name="shortcut_titration_short">अनुमापन</string>
+    <string name="shortcut_titration_long">अनुमापन वक्र प्रयोगशाला</string>
+
+    <string name="nav_stoich">स्टोइच</string>
+    <string name="nav_titration">अनुमापन</string>
+    <string name="nav_orbitals">कक्षक</string>
+    <string name="nav_workbooks">पुस्तिकाएं</string>
+
+    <string name="rail_formula_label">सूत्र</string>
+    <string name="rail_limiting_label">सीमांत</string>
+    <string name="rail_eq_label">Veq</string>
+
+    <string name="stoich_molar_card_title">मोलर द्रव्यमान और सूत्र पार्सर</string>
+    <string name="stoich_molar_input_label">रासायनिक सूत्र (उदा. CuSO4·5H2O)</string>
+    <string name="stoich_molar_parse_btn">सूत्र पार्स करें</string>
+    <string name="stoich_molar_mass_unit">%1$.3f ग्राम/मोल</string>
+    <string name="stoich_molar_save_btn">पुस्तिका में सहेजें</string>
+    <string name="stoich_molar_error_empty">H2O या Ca3(PO4)2 जैसा एक मान्य रासायनिक सूत्र दर्ज करें।</string>
+    <string name="stoich_element_breakdown">तत्व संरचना</string>
+
+    <string name="stoich_balancer_card_title">अभिक्रिया संतुलन और सीमांत अभिकारक</string>
+    <string name="stoich_equation_label">अभिक्रिया समीकरण (उपयोग करें -&gt; या =)</string>
+    <string name="stoich_balance_btn">संतुलित और हल करें</string>
+    <string name="stoich_balanced_header">संतुलित समीकरण</string>
+    <string name="stoich_reactant_mass_label">द्रव्यमान (ग्राम)</string>
+    <string name="stoich_actual_yield_label">%1$s की वास्तविक उपज (ग्राम)</string>
+    <string name="stoich_limiting_badge">सीमांत अभिकारक: %1$s</string>
+    <string name="stoich_theoretical_yield">सैद्धांतिक उपज: %1$.3f ग्राम (%2$.4f मोल)</string>
+    <string name="stoich_percent_yield">प्रतिशत उपज: %1$.2f%%</string>
+    <string name="stoich_dimensional_steps">विमीय विश्लेषण चरण</string>
+    <string name="stoich_share_csv_btn">CSV वर्कशीट साझा करें</string>
+    <string name="stoich_save_preset_btn">अभिक्रिया सहेजें</string>
+
+    <string name="stoich_ai_card_title">एआई फोटो-टू-स्टोइकोमेट्री लैब</string>
+    <string name="stoich_ai_card_subtitle">जेमिनी 2.5 फ्लैश के माध्यम से प्रयोगशाला नोट्स या तस्वीरों से अभिकारकों, द्रव्यमान और उपज त्रुटि जाँच निकालें।</string>
+    <string name="stoich_ai_pick_photo">लैब फोटो चुनें</string>
+    <string name="stoich_ai_analyze_text">समस्या का विश्लेषण करें</string>
+    <string name="stoich_ai_notes_label">प्रयोगशाला अवलोकन या टाइप किया गया स्टोइकोमेट्री संकेत</string>
+    <string name="stoich_ai_apply_btn">वर्कबेंच पर लागू करें</string>
+    <string name="stoich_ai_loading">जेमिनी के साथ स्टोइकोमेट्री का विश्लेषण किया जा रहा है...</string>
+    <string name="stoich_ai_offline_note">ऑफ़लाइन डिएटरमिनिस्टिक पार्सर सक्रिय — नेटवर्क के बिना तैयार।</string>
+
+    <string name="titration_title">pH अनुमापन S-वक्र प्लॉटर्स</string>
+    <string name="titration_system_label">अम्ल-क्षार प्रणाली</string>
+    <string name="titration_mode_strong_acid">प्रबल अम्ल + प्रबल क्षार (HCl + NaOH)</string>
+    <string name="titration_mode_weak_acid">दुर्बल अम्ल + प्रबल क्षार (CH3COOH + NaOH)</string>
+    <string name="titration_mode_weak_base">दुर्बल क्षार + प्रबल अम्ल (NH3 + HCl)</string>
+    <string name="titration_mode_diprotic">डिप्रोटिक ओवरले (H2C2O4 + NaOH)</string>
+    <string name="titration_analyte_molarity">विश्लेष्य M (मोल/लीटर)</string>
+    <string name="titration_analyte_volume">विश्लेष्य V (मिलीलीटर)</string>
+    <string name="titration_titrant_molarity">अनुमापी M (मोल/लीटर)</string>
+    <string name="titration_eq_point_summary">तुल्यता: %1$.2f मिलीलीटर pH %2$.2f पर</string>
+    <string name="titration_scrub_readout">%1$.2f मिलीलीटर जोड़ा गया · pH %2$.2f</string>
+    <string name="titration_indicator_label">सूचक: %1$s</string>
+    <string name="titration_save_btn">अनुमापन सहेजें</string>
+    <string name="titration_overlay_toggle">डिप्रोटिक तुलना ओवरले (प्रो)</string>
+    <string name="titration_canvas_desc">इंटरैक्टिव pH अनुमापन वक्र कैनवास</string>
+    <string name="titration_scrub_hint">किसी भी जोड़े गए अनुमापी आयतन पर pH का निरीक्षण करने के लिए वक्र पर क्षैतिज रूप से खींचें।</string>
+
+    <string name="orbital_title">आवर्त सारणी और बोहर शेल लैब</string>
+    <string name="orbital_search_label">तत्व, प्रतीक, या परमाणु संख्या खोजें</string>
+    <string name="orbital_filter_all">सभी</string>
+    <string name="orbital_atomic_number">Z = %1$d</string>
+    <string name="orbital_atomic_mass">%1$.4f u</string>
+    <string name="orbital_valence_count">संयोजकता e⁻: %1$d</string>
+    <string name="orbital_config_label">ऑफ़बाउ कॉन्फ़िगरेशन</string>
+    <string name="orbital_shells_label">शेल अधिभोग (K से Q)</string>
+    <string name="orbital_canvas_desc">%1$s के लिए एनिमेटेड बोहर इलेक्ट्रॉन-शेल ऑर्बिटल आरेख</string>
+    <string name="orbital_empty_search">कोई भी तत्व आपकी खोज से मेल नहीं खाता।</string>
+    <string name="orbital_reset_search">खोज साफ़ करें</string>
+
+    <string name="workbooks_title">लैब पुस्तिकाएं और सिंक</string>
+    <string name="workbooks_tab_experiments">प्रयोग</string>
+    <string name="workbooks_tab_titrations">अनुमापन</string>
+    <string name="workbooks_empty_title">अभी तक कोई सहेजी गई लैब पुस्तिका नहीं है</string>
+    <string name="workbooks_empty_subtitle">अपना ऑफ़लाइन लैब संग्रह बनाने के लिए रासायनिक सूत्र पार्स करें, प्रतिक्रिया को संतुलित करें, या अनुमापन वक्र सहेजें।</string>
+    <string name="workbooks_export_csv">CSV निर्यात करें</string>
+    <string name="workbooks_export_json">JSON निर्यात करें</string>
+    <string name="workbooks_export_pdf">PDF रिपोर्ट (प्रो)</string>
+    <string name="workbooks_import_json">JSON आयात करें</string>
+    <string name="workbooks_delete_action">हटाएं</string>
+    <string name="workbooks_delete_confirm_title">लैब रिकॉर्ड हटाएं?</string>
+    <string name="workbooks_delete_confirm_body">क्या %1$s को इस डिवाइस से हटाएं?</string>
+
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_confirm">पुष्टि करें</string>
+    <string name="action_close">बंद करें</string>
+    <string name="action_open_pro">StoichLab प्रो में अपग्रेड करें</string>
+
+    <string name="pro_sheet_title">StoichLab प्रो वर्कबेंच</string>
+    <string name="pro_sheet_subtitle">जेमिनी 2.5 फ्लैश लैब फोटो निष्कर्षण, बहुप्रोटिक अनुमापन ओवरले, ब्रांडेड पीडीएफ लैब रिपोर्ट, और एन्क्रिप्टेड बहु-उपकरण सिंक अनलॉक करें।</string>
+    <string name="pro_plan_monthly">मासिक प्रो</string>
+    <string name="pro_plan_yearly">वार्षिक प्रो (सर्वोत्तम मूल्य)</string>
+    <string name="pro_plan_lifetime">आजीवन लैब अनलॉक</string>
+    <string name="pro_plan_monthly_price">$4.99 / माह</string>
+    <string name="pro_plan_yearly_price">$29.99 / वर्ष</string>
+    <string name="pro_plan_lifetime_price">$49.99 एक बार</string>
+    <string name="pro_restore_btn">खरीद पुनर्स्थापित करें</string>
+    <string name="pro_active_badge">प्रो अनलॉक</string>
+
+    <string name="settings_card_title">उपकरण प्राथमिकताएं और सिंक</string>
+    <string name="settings_dynamic_color">मटेरियल यू डायनेमिक कलर</string>
+    <string name="settings_theme_mode">प्रकटन</string>
+    <string name="settings_theme_system">सिस्टम</string>
+    <string name="settings_theme_light">हल्का</string>
+    <string name="settings_theme_dark">गहरा</string>
+    <string name="settings_debug_pro_preview">डिबग/टेस्ट प्रो पूर्वावलोकन</string>
+    <string name="settings_sync_title">मल्टी-डिवाइस क्लाउड सिंक (वैकल्पिक)</string>
+    <string name="settings_sign_in_google">Google से साइन इन करें</string>
+    <string name="settings_sign_out">साइन आउट करें</string>
+    <string name="settings_sync_now">अभी सिंक करें</string>
+    <string name="settings_sync_status_local">ऑफ़लाइन-प्रथम स्थानीय मोड</string>
+    <string name="settings_sync_status_signed_in">%1$s के रूप में साइन इन हैं</string>
+    <string name="settings_privacy_policy">गोपनीयता नीति</string>
+
+    <string name="widget_latest_label">नवीनतम मोलर द्रव्यमान</string>
+    <string name="widget_open_bench">StoichLab खोलें</string>
+
+    <string name="msg_saved_workbook">लैब पुस्तिकाओं में सहेजा गया</string>
+    <string name="msg_saved_titration">अनुमापन वक्र सहेजा गया</string>
+    <string name="msg_export_ready">साझा करने के लिए वर्कशीट तैयार है</string>
+    <string name="msg_import_done">%1$d लैब रिकॉर्ड आयात किए गए</string>
+    <string name="msg_import_invalid">आयात विफल: अमान्य या अत्यधिक बड़ी फ़ाइल</string>
+    <string name="msg_sync_complete">क्लाउड के साथ %1$d रिकॉर्ड सिंक किए गए</string>
+    <string name="msg_billing_restored">खरीद ताज़ा कर दी गई</string>
+    <string name="msg_billing_unavailable">प्ले बिलिंग ऑफ़लाइन अनुपलब्ध है — प्रो सुविधाओं का परीक्षण करने के लिए डिबग पूर्वावलोकन का उपयोग करें।</string>
+</resources>

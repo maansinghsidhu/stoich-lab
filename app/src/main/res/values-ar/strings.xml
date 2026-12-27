@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">منصة StoichLab السريعة</string>
+    <string name="widget_description">يعرض أحدث كتلة مولية ونقطة تكافؤ معايرة لديك</string>
+
+    <string name="shortcut_molar_short">الكتلة المولية</string>
+    <string name="shortcut_molar_long">محلل الكتلة المولية</string>
+    <string name="shortcut_limiting_short">المحدد</string>
+    <string name="shortcut_limiting_long">مختبر المتفاعل المحدد</string>
+    <string name="shortcut_orbital_short">المدارات</string>
+    <string name="shortcut_orbital_long">مختبر الغلاف الدوري</string>
+    <string name="shortcut_titration_short">المعايرة</string>
+    <string name="shortcut_titration_long">مختبر منحنى المعايرة</string>
+
+    <string name="nav_stoich">الحسابات</string>
+    <string name="nav_titration">المعايرة</string>
+    <string name="nav_orbitals">المدارات</string>
+    <string name="nav_workbooks">دفاتر العمل</string>
+
+    <string name="rail_formula_label">الصيغة</string>
+    <string name="rail_limiting_label">المحدد</string>
+    <string name="rail_eq_label">Veq</string>
+
+    <string name="stoich_molar_card_title">الكتلة المولية ومحلل الصيغ</string>
+    <string name="stoich_molar_input_label">الصيغة الكيميائية (مثل CuSO4·5H2O)</string>
+    <string name="stoich_molar_parse_btn">تحليل الصيغة</string>
+    <string name="stoich_molar_mass_unit">%1$.3f جم/مول</string>
+    <string name="stoich_molar_save_btn">حفظ في دفتر العمل</string>
+    <string name="stoich_molar_error_empty">أدخل صيغة كيميائية صحيحة مثل H2O أو Ca3(PO4)2.</string>
+    <string name="stoich_element_breakdown">التركيب العنصري</string>
+
+    <string name="stoich_balancer_card_title">موازن التفاعلات والمتفاعل المحدد</string>
+    <string name="stoich_equation_label">معادلة التفاعل (استخدم -&gt; أو =)</string>
+    <string name="stoich_balance_btn">وازن وحل</string>
+    <string name="stoich_balanced_header">المعادلة الموازنة</string>
+    <string name="stoich_reactant_mass_label">الكتلة (جم)</string>
+    <string name="stoich_actual_yield_label">الناتج الفعلي لـ %1$s (جم)</string>
+    <string name="stoich_limiting_badge">المتفاعل المحدد: %1$s</string>
+    <string name="stoich_theoretical_yield">الناتج النظري: %1$.3f جم (%2$.4f مول)</string>
+    <string name="stoich_percent_yield">نسبة الناتج: %1$.2f%%</string>
+    <string name="stoich_dimensional_steps">خطوات التحليل الأبعادي</string>
+    <string name="stoich_share_csv_btn">مشاركة ورقة عمل CSV</string>
+    <string name="stoich_save_preset_btn">حفظ التفاعل</string>
+
+    <string name="stoich_ai_card_title">مختبر القياس الستويكيومتري بالصور بالذكاء الاصطناعي</string>
+    <string name="stoich_ai_card_subtitle">استخراج المتفاعلات والكتل وفحص أخطاء الناتج من ملاحظات المختبر أو الصور عبر Gemini 2.5 Flash.</string>
+    <string name="stoich_ai_pick_photo">اختر صورة المختبر</string>
+    <string name="stoich_ai_analyze_text">تحليل المشكلة</string>
+    <string name="stoich_ai_notes_label">ملاحظة المختبر أو نص القياس الستويكيومتري</string>
+    <string name="stoich_ai_apply_btn">تطبيق على طاولة العمل</string>
+    <string name="stoich_ai_loading">جاري تحليل القياس الستويكيومتري باستخدام Gemini...</string>
+    <string name="stoich_ai_offline_note">المحلل الحتمي دون اتصال بالإنترنت نشط — جاهز بدون شبكة.</string>
+
+    <string name="titration_title">رسم منحنى S لمعايرة الأس الهيدروجيني</string>
+    <string name="titration_system_label">نظام الحمض والقاعدة</string>
+    <string name="titration_mode_strong_acid">حمض قوي + قاعدة قوية (HCl + NaOH)</string>
+    <string name="titration_mode_weak_acid">حمض ضعيف + قاعدة قوية (CH3COOH + NaOH)</string>
+    <string name="titration_mode_weak_base">قاعدة ضعيفة + حمض قوي (NH3 + HCl)</string>
+    <string name="titration_mode_diprotic">تراكب ثنائي البروتون (H2C2O4 + NaOH)</string>
+    <string name="titration_analyte_molarity">مولارية المادة المحللة (مول/لتر)</string>
+    <string name="titration_analyte_volume">حجم المادة المحللة (مل)</string>
+    <string name="titration_titrant_molarity">مولارية المعاير (مول/لتر)</string>
+    <string name="titration_eq_point_summary">التكافؤ: %1$.2f مل عند pH %2$.2f</string>
+    <string name="titration_scrub_readout">تم إضافة %1$.2f مل · pH %2$.2f</string>
+    <string name="titration_indicator_label">الكاشف: %1$s</string>
+    <string name="titration_save_btn">حفظ المعايرة</string>
+    <string name="titration_overlay_toggle">تراكب مقارنة ثنائي البروتون (احترافي)</string>
+    <string name="titration_canvas_desc">لوحة منحنى معايرة الأس الهيدروجيني التفاعلية</string>
+    <string name="titration_scrub_hint">اسحب أفقيًا عبر المنحنى لفحص الأس الهيدروجيني عند أي حجم معاير مضاف.</string>
+
+    <string name="orbital_title">الجدول الدوري ومختبر غلاف بور</string>
+    <string name="orbital_search_label">ابحث عن عنصر أو رمز أو رقم ذري</string>
+    <string name="orbital_filter_all">الكل</string>
+    <string name="orbital_atomic_number">Z = %1$d</string>
+    <string name="orbital_atomic_mass">%1$.4f u</string>
+    <string name="orbital_valence_count">إلكترونات التكافؤ: %1$d</string>
+    <string name="orbital_config_label">توزيع أوفباو</string>
+    <string name="orbital_shells_label">شغل الأغلفة (من K إلى Q)</string>
+    <string name="orbital_canvas_desc">مخطط مداري متحرك لأغلفة إلكترونات بور لـ %1$s</string>
+    <string name="orbital_empty_search">لا توجد عناصر تطابق بحثك.</string>
+    <string name="orbital_reset_search">مسح البحث</string>
+
+    <string name="workbooks_title">دفاتر عمل المختبر والمزامنة</string>
+    <string name="workbooks_tab_experiments">التجارب</string>
+    <string name="workbooks_tab_titrations">المعايرات</string>
+    <string name="workbooks_empty_title">لا توجد دفاتر عمل مخزنة للمختبر بعد</string>
+    <string name="workbooks_empty_subtitle">قم بتحليل صيغة كيميائية، أو موازنة تفاعل، أو حفظ منحنى معايرة لبناء أرشيف المختبر دون اتصال بالإنترنت.</string>
+    <string name="workbooks_export_csv">تصدير CSV</string>
+    <string name="workbooks_export_json">تصدير JSON</string>
+    <string name="workbooks_export_pdf">تقرير PDF (احترافي)</string>
+    <string name="workbooks_import_json">استيراد JSON</string>
+    <string name="workbooks_delete_action">حذف</string>
+    <string name="workbooks_delete_confirm_title">حذف سجل المختبر؟</string>
+    <string name="workbooks_delete_confirm_body">إزالة %1$s من هذا الجهاز؟</string>
+
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_confirm">تأكيد</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_open_pro">الترقية إلى StoichLab Pro</string>
+
+    <string name="pro_sheet_title">طاولة عمل StoichLab Pro</string>
+    <string name="pro_sheet_subtitle">افتح استخراج صور المختبر بواسطة Gemini 2.5 Flash، وتراكبات المعايرة ثنائية البروتون، وتقارير المختبر بصيغة PDF العلامة التجارية، والمزامنة السحابية المشفرة عبر الأجهزة.</string>
+    <string name="pro_plan_monthly">احترافي شهري</string>
+    <string name="pro_plan_yearly">احترافي سنوي (أفضل قيمة)</string>
+    <string name="pro_plan_lifetime">فتح المختبر مدى الحياة</string>
+    <string name="pro_plan_monthly_price">4.99 دولار / شهرياً</string>
+    <string name="pro_plan_yearly_price">29.99 دولار / سنوياً</string>
+    <string name="pro_plan_lifetime_price">49.99 دولار مرة واحدة</string>
+    <string name="pro_restore_btn">استعادة المشتريات</string>
+    <string name="pro_active_badge">الإصدار الاحترافي مفعل</string>
+
+    <string name="settings_card_title">تفضيلات الأجهزة والمزامنة</string>
+    <string name="settings_dynamic_color">اللون الديناميكي Material You</string>
+    <string name="settings_theme_mode">المظهر</string>
+    <string name="settings_theme_system">النظام</string>
+    <string name="settings_theme_light">فاتح</string>
+    <string name="settings_theme_dark">داكن</string>
+    <string name="settings_debug_pro_preview">تصحيح/اختبار المعاينة الاحترافية</string>
+    <string name="settings_sync_title">المزامنة السحابية المتعددة الأجهزة (اختياري)</string>
+    <string name="settings_sign_in_google">تسجيل الدخول باستخدام Google</string>
+    <string name="settings_sign_out">تسجيل الخروج</string>
+    <string name="settings_sync_now">مزامنة الآن</string>
+    <string name="settings_sync_status_local">الوضع المحلي الذي يعمل بدون إنترنت أولاً</string>
+    <string name="settings_sync_status_signed_in">تم تسجيل الدخول باسم %1$s</string>
+    <string name="settings_privacy_policy">سياسة الخصوصية</string>
+
+    <string name="widget_latest_label">أحدث كتلة مولية</string>
+    <string name="widget_open_bench">فتح StoichLab</string>
+
+    <string name="msg_saved_workbook">تم الحفظ في دفاتر عمل المختبر</string>
+    <string name="msg_saved_titration">تم حفظ منحنى المعايرة</string>
+    <string name="msg_export_ready">ورقة العمل جاهزة للمشاركة</string>
+    <string name="msg_import_done">تم استيراد %1$d من سجلات المختبر</string>
+    <string name="msg_import_invalid">فشل الاستيراد: الملف غير صالح أو كبير جداً</string>
+    <string name="msg_sync_complete">تمت مزامنة %1$d سجل مع السحابة</string>
+    <string name="msg_billing_restored">تم تحديث المشتريات</string>
+    <string name="msg_billing_unavailable">خدمة فوترة جوجل غير متوفرة دون اتصال بالإنترنت — استخدم معاينة التصحيح لاختبار الميزات الاحترافية.</string>
+</resources>

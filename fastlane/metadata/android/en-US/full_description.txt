@@ -1,0 +1,13 @@
+StoichLab is a precision chemistry workbench designed for general chemistry, AP/IB labs, and analytical stoichiometry—100% offline-capable for core calculations with zero ads and zero forced sign-up.
+
+CORE WORKBENCH (FREE & OFFLINE)
+• Molar Mass & Formula Parser: Supports nested parentheses, coordination brackets, and hydrates (such as CuSO4·5H2O and Ca3(PO4)2) with instant elemental mass percentages.
+• Exact Reaction Balancer & Limiting Reagent: Uses exact rational-matrix Gauss-Jordan elimination to balance redox and combustion equations, pinpoint the limiting reagent, compute excess mass, and show every dimensional-analysis step.
+• Interactive pH Titration S-Curve Plotter: Scrub horizontally across strong acid/base, weak acid/base, and buffer curves with live equivalence-point crosshair readouts and indicator range bands.
+• 118-Element Periodic & Bohr Orbital Lab: Search all 118 elements, filter by chemical family, and watch animated electron-shell orbits alongside exact Aufbau notation.
+• Lab Workbooks & CSV/JSON Export: Save reactions and titration curves offline and export clean CSV worksheets.
+
+STOICHLAB PRO (OPTIONAL UPGRADE)
+• Gemini 2.5 Flash Photo-to-Stoichiometry Lab: Pick a lab worksheet photo via the zero-permission Android Photo Picker or paste lab notes to extract reactants, masses, and yield error checks.
+• Multiprotic Titration Comparison Overlay: Compare diprotic acid behavior directly against monoprotic curves.
+• Branded PDF Pre-Lab Reports & Encrypted Cloud Sync: Export clean PDF lab summaries and sync workbooks across devices.
