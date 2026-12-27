@@ -39,9 +39,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -56,6 +58,9 @@ import com.northfield.stoichlab.ui.StoichWorkbenchState
 import com.northfield.stoichlab.ui.theme.TabularMetricLarge
 import com.northfield.stoichlab.ui.theme.TabularMetricMedium
 import com.northfield.stoichlab.ui.theme.TabularMonoBody
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 @Composable
@@ -66,20 +71,25 @@ fun StoichScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
     ) { uri ->
         if (uri != null) {
-            val bitmap = runCatching {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    val src = ImageDecoder.createSource(context.contentResolver, uri)
-                    ImageDecoder.decodeBitmap(src)
-                } else {
-                    @Suppress("DEPRECATION")
-                    MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
+            scope.launch {
+                val bitmap = withContext(Dispatchers.IO) {
+                    runCatching {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            val src = ImageDecoder.createSource(context.contentResolver, uri)
+                            ImageDecoder.decodeBitmap(src)
+                        } else {
+                            @Suppress("DEPRECATION")
+                            MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
+                        }
+                    }.getOrNull()
                 }
-            }.getOrNull()
-            callbacks.onRunAi(bitmap)
+                callbacks.onRunAi(bitmap)
+            }
         }
     }
 
@@ -135,12 +145,17 @@ private fun MolarMassCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                listOf("CuSO4·5H2O", "Ca3(PO4)2", "C6H12O6", "KMnO4").forEach { preset ->
+                listOf(
+                    "CuSO4·5H2O" to "tag_preset_cuso4",
+                    "Ca3(PO4)2" to "tag_preset_ca3po42",
+                    "C6H12O6" to "tag_preset_c6h12o6",
+                    "KMnO4" to "tag_preset_kmno4",
+                ).forEach { (preset, tag) ->
                     FilterChip(
                         selected = state.formulaInput == preset,
                         onClick = { onFormulaChange(preset) },
                         label = { Text(preset, style = TabularMonoBody) },
-                        modifier = Modifier.testTag("tag_preset_$preset"),
+                        modifier = Modifier.testTag(tag),
                     )
                 }
             }
@@ -165,6 +180,7 @@ private fun MolarMassCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MolarMassResultBanner(molarMass: Double, onSaveWorkbook: () -> Unit) {
     Surface(
@@ -172,10 +188,11 @@ private fun MolarMassResultBanner(molarMass: Double, onSaveWorkbook: () -> Unit)
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = stringResource(R.string.stoich_molar_mass_unit, molarMass),
@@ -200,8 +217,16 @@ private fun ElementBreakdownList(breakdown: List<ElementMassFraction>) {
     )
     breakdown.forEach { el ->
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("${el.symbol} × ${el.count} (${el.name})", style = MaterialTheme.typography.bodyMedium)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "${el.symbol} × ${el.count} (${el.name})",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                )
                 Text(
                     text = String.format(Locale.US, "%.2f g (%.1f%%)", el.subtotalMass, el.percentByMass),
                     style = TabularMonoBody,
@@ -309,18 +334,35 @@ private fun BalancedReactionBody(
                     )
                 }
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val massSuffix = stringResource(R.string.stoich_reactant_mass_label)
-                bal.reactants.forEach { sp ->
-                    OutlinedTextField(
-                        value = state.reactantMassInputs[sp.formula] ?: "10.0",
-                        onValueChange = { callbacks.onReactantMassChange(sp.formula, it) },
-                        label = { Text("${sp.formula} $massSuffix") },
-                        singleLine = true,
-                        textStyle = TabularMonoBody,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.weight(1f).testTag("tag_mass_${sp.formula}"),
-                    )
+            val stackVertically = LocalDensity.current.fontScale > 1.25f
+            val massSuffix = stringResource(R.string.stoich_reactant_mass_label)
+            if (stackVertically) {
+                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    bal.reactants.forEach { sp ->
+                        OutlinedTextField(
+                            value = state.reactantMassInputs[sp.formula] ?: "10.0",
+                            onValueChange = { callbacks.onReactantMassChange(sp.formula, it) },
+                            label = { Text("${sp.formula} $massSuffix") },
+                            singleLine = true,
+                            textStyle = TabularMonoBody,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.fillMaxWidth().testTag("tag_mass_${sp.formula}"),
+                        )
+                    }
+                }
+            } else {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    bal.reactants.forEach { sp ->
+                        OutlinedTextField(
+                            value = state.reactantMassInputs[sp.formula] ?: "10.0",
+                            onValueChange = { callbacks.onReactantMassChange(sp.formula, it) },
+                            label = { Text("${sp.formula} $massSuffix") },
+                            singleLine = true,
+                            textStyle = TabularMonoBody,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.weight(1f).testTag("tag_mass_${sp.formula}"),
+                        )
+                    }
                 }
             }
             bal.products.firstOrNull()?.let { primaryProd ->
@@ -443,19 +485,38 @@ private fun AiStoichCard(
                 maxLines = 4,
                 modifier = Modifier.fillMaxWidth().testTag("tag_ai_notes_input"),
             )
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = { if (isProActive) onLaunchPicker() else callbacks.onOpenProSheet() },
-                    modifier = Modifier.weight(1f).testTag("tag_ai_pick_photo_btn"),
-                ) {
-                    Icon(Icons.Filled.PhotoLibrary, contentDescription = null)
-                    Text(stringResource(R.string.stoich_ai_pick_photo), modifier = Modifier.padding(start = 6.dp))
+            val stackAiActions = LocalDensity.current.fontScale > 1.25f
+            if (stackAiActions) {
+                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { if (isProActive) onLaunchPicker() else callbacks.onOpenProSheet() },
+                        modifier = Modifier.fillMaxWidth().testTag("tag_ai_pick_photo_btn"),
+                    ) {
+                        Icon(Icons.Filled.PhotoLibrary, contentDescription = null)
+                        Text(stringResource(R.string.stoich_ai_pick_photo), modifier = Modifier.padding(start = 6.dp))
+                    }
+                    Button(
+                        onClick = { if (isProActive) callbacks.onRunAi(null) else callbacks.onOpenProSheet() },
+                        modifier = Modifier.fillMaxWidth().testTag("tag_ai_analyze_btn"),
+                    ) {
+                        Text(stringResource(R.string.stoich_ai_analyze_text))
+                    }
                 }
-                Button(
-                    onClick = { if (isProActive) callbacks.onRunAi(null) else callbacks.onOpenProSheet() },
-                    modifier = Modifier.weight(1f).testTag("tag_ai_analyze_btn"),
-                ) {
-                    Text(stringResource(R.string.stoich_ai_analyze_text))
+            } else {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { if (isProActive) onLaunchPicker() else callbacks.onOpenProSheet() },
+                        modifier = Modifier.weight(1f).testTag("tag_ai_pick_photo_btn"),
+                    ) {
+                        Icon(Icons.Filled.PhotoLibrary, contentDescription = null)
+                        Text(stringResource(R.string.stoich_ai_pick_photo), modifier = Modifier.padding(start = 6.dp))
+                    }
+                    Button(
+                        onClick = { if (isProActive) callbacks.onRunAi(null) else callbacks.onOpenProSheet() },
+                        modifier = Modifier.weight(1f).testTag("tag_ai_analyze_btn"),
+                    ) {
+                        Text(stringResource(R.string.stoich_ai_analyze_text))
+                    }
                 }
             }
             if (state.aiLoading) {

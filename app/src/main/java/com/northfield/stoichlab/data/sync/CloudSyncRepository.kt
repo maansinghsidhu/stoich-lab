@@ -164,11 +164,15 @@ class CloudSyncRepository(
     }
 
     private suspend fun pullRemoteRecords(db: FirebaseFirestore, uid: String) {
+        val localWorkbooksById = dao.getAllWorkbooks().associateBy { it.id }
         val remoteWorkbooks = db.collection("users").document(uid)
             .collection("records").document("lab_workbooks")
             .collection("items").get().await()
         val mergedWorkbooks = remoteWorkbooks.documents.mapNotNull { doc ->
             val title = doc.getString("title") ?: return@mapNotNull null
+            val remoteTs = doc.getLong("updatedAtMillis") ?: 0L
+            val localTs = localWorkbooksById[doc.id]?.updatedAtMillis ?: -1L
+            if (remoteTs <= localTs) return@mapNotNull null
             LabWorkbookEntity(
                 id = doc.id,
                 title = title,
@@ -179,16 +183,20 @@ class CloudSyncRepository(
                 theoreticalYieldG = doc.getDouble("theoreticalYieldG") ?: 0.0,
                 percentYield = doc.getDouble("percentYield"),
                 notes = doc.getString("notes").orEmpty(),
-                updatedAtMillis = doc.getLong("updatedAtMillis") ?: System.currentTimeMillis(),
+                updatedAtMillis = remoteTs,
             )
         }
         if (mergedWorkbooks.isNotEmpty()) dao.upsertWorkbooks(mergedWorkbooks)
 
+        val localTitrationsById = dao.getAllTitrations().associateBy { it.id }
         val remoteTitrations = db.collection("users").document(uid)
             .collection("records").document("saved_titrations")
             .collection("items").get().await()
         val mergedTitrations = remoteTitrations.documents.mapNotNull { doc ->
             val title = doc.getString("title") ?: return@mapNotNull null
+            val remoteTs = doc.getLong("updatedAtMillis") ?: 0L
+            val localTs = localTitrationsById[doc.id]?.updatedAtMillis ?: -1L
+            if (remoteTs <= localTs) return@mapNotNull null
             SavedTitrationEntity(
                 id = doc.id,
                 title = title,
@@ -200,10 +208,24 @@ class CloudSyncRepository(
                 eqVolumeMl = doc.getDouble("eqVolumeMl") ?: 25.0,
                 eqPh = doc.getDouble("eqPh") ?: 7.0,
                 indicator = doc.getString("indicator").orEmpty(),
-                updatedAtMillis = doc.getLong("updatedAtMillis") ?: System.currentTimeMillis(),
+                updatedAtMillis = remoteTs,
             )
         }
         if (mergedTitrations.isNotEmpty()) dao.upsertTitrations(mergedTitrations)
+    }
+
+    suspend fun deleteRemoteRecord(id: String, isTitration: Boolean) = withContext(Dispatchers.IO) {
+        val auth = getTenantAuth() ?: return@withContext
+        val db = getNamedFirestore() ?: return@withContext
+        val uid = auth.currentUser?.uid ?: return@withContext
+        val col = if (isTitration) "saved_titrations" else "lab_workbooks"
+        runCatching {
+            db.collection("users").document(uid)
+                .collection("records").document(col)
+                .collection("items").document(id)
+                .delete()
+                .await()
+        }
     }
 
     private fun workbookToMap(w: LabWorkbookEntity): Map<String, Any?> = mapOf(

@@ -1,0 +1,37 @@
+appId: com.northfield.stoichlab
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "tag_rail_formula_mass"
+- assertVisible:
+    id: "tag_molar_mass_value"
+- tapOn:
+    id: "tag_preset_ca3po42"
+- assertVisible:
+    text: ".*310\\.17.*"
+- tapOn:
+    id: "tag_save_workbook_btn"
+- scrollUntilVisible:
+    element:
+      id: "tag_balance_btn"
+    direction: DOWN
+- tapOn:
+    id: "tag_balance_btn"
+- scrollUntilVisible:
+    element:
+      id: "tag_balanced_equation"
+    direction: DOWN
+- assertVisible:
+    id: "tag_balanced_equation"
+- assertVisible:
+    text: "4Fe \\+ 3O2 -> 2Fe2O3"
+- scrollUntilVisible:
+    element:
+      id: "tag_limiting_badge"
+    direction: DOWN
+- assertVisible:
+    id: "tag_limiting_badge"
+- assertVisible:
+    text: ".*Fe.*"
+- takeScreenshot: "01-stoich-limiting-reagent"

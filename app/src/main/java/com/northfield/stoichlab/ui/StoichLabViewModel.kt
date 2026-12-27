@@ -5,6 +5,7 @@ import android.app.Application
 import android.graphics.Bitmap
 import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.northfield.stoichlab.StoichLabApp
 import com.northfield.stoichlab.data.ai.StoichAiAnalyzer
@@ -33,6 +34,7 @@ import com.northfield.stoichlab.domain.TitrationCurveResult
 import com.northfield.stoichlab.domain.TitrationEngine
 import com.northfield.stoichlab.domain.TitrationSystem
 import com.northfield.stoichlab.widget.StoichLabWidget
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -40,6 +42,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 
@@ -96,6 +99,7 @@ data class OrbitalWorkbenchState(
 
 class StoichLabViewModel @JvmOverloads constructor(
     application: Application,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
     private val preferencesRepository: PreferencesRepository = PreferencesRepository(application),
     private val database: StoichLabDatabase = StoichLabDatabase.getInstance(application),
     private val aiAnalyzer: StoichAiAnalyzer = StoichAiAnalyzer(application),
@@ -104,16 +108,43 @@ class StoichLabViewModel @JvmOverloads constructor(
     private val billingManager = BillingManager(application, preferencesRepository)
     private val cloudSyncRepository = CloudSyncRepository(application, dao)
 
-    private val _activeModule = MutableStateFlow(WorkbenchModule.STOICH)
+    private val _activeModule = MutableStateFlow(
+        savedStateHandle.get<String>(KEY_MODULE)
+            ?.let { name -> runCatching { WorkbenchModule.valueOf(name) }.getOrNull() }
+            ?: WorkbenchModule.STOICH,
+    )
     val activeModule: StateFlow<WorkbenchModule> = _activeModule.asStateFlow()
 
     private val _stoichState = MutableStateFlow(initialStoichState())
     val stoichState: StateFlow<StoichWorkbenchState> = _stoichState.asStateFlow()
 
-    private val _titrationState = MutableStateFlow(TitrationWorkbenchState())
+    private val _titrationState = MutableStateFlow(
+        run {
+            val sys = savedStateHandle.get<String>(KEY_TITRATION_SYS)
+                ?.let { name -> runCatching { TitrationSystem.valueOf(name) }.getOrNull() }
+                ?: TitrationSystem.WEAK_ACID_STRONG_BASE
+            TitrationWorkbenchState(
+                system = sys,
+                pkaInput = sys.defaultPka1.toString(),
+                curve = TitrationEngine.computeCurve(
+                    system = sys,
+                    analyteMolarity = 0.10,
+                    analyteVolumeMl = 25.0,
+                    titrantMolarity = 0.10,
+                    pka = sys.defaultPka1,
+                ),
+            )
+        },
+    )
     val titrationState: StateFlow<TitrationWorkbenchState> = _titrationState.asStateFlow()
 
-    private val _orbitalState = MutableStateFlow(OrbitalWorkbenchState())
+    private val _orbitalState = MutableStateFlow(
+        run {
+            val z = savedStateHandle.get<Int>(KEY_ORBITAL_Z) ?: 29
+            val el = PeriodicTableData.byAtomicNumber(z) ?: PeriodicTableData.elements.first()
+            OrbitalWorkbenchState(selectedElement = el)
+        },
+    )
     val orbitalState: StateFlow<OrbitalWorkbenchState> = _orbitalState.asStateFlow()
 
     private val _showProSheet = MutableStateFlow(false)
@@ -139,16 +170,33 @@ class StoichLabViewModel @JvmOverloads constructor(
     }
 
     private fun initialStoichState(): StoichWorkbenchState {
-        val balanced = ReactionBalancer.balance("Fe + O2 -> Fe2O3")
-        val masses = mapOf("Fe" to "28.0", "O2" to "16.0")
+        val formula = savedStateHandle.get<String>(KEY_FORMULA) ?: "CuSO4·5H2O"
+        val parsed = ChemicalFormulaParser.parse(formula)
+        val equation = savedStateHandle.get<String>(KEY_EQUATION) ?: "Fe + O2 -> Fe2O3"
+        val balanced = ReactionBalancer.balance(equation)
+        val defaultFeMasses = mapOf("Fe" to "28.0", "O2" to "16.0")
+        val masses = if (equation == "Fe + O2 -> Fe2O3") {
+            defaultFeMasses
+        } else {
+            (balanced as? BalanceResult.Success)?.reactants?.associate { it.formula to "10.0" }.orEmpty()
+        }
+        val actualYield = if (equation == "Fe + O2 -> Fe2O3") "36.5" else ""
         val lim = (balanced as? BalanceResult.Success)?.let {
             ReactionBalancer.solveLimitingReagent(
                 balanced = it,
                 reactantMassesG = masses.mapValues { e -> e.value.toDoubleOrNull() ?: 10.0 },
-                actualYieldG = 36.5,
+                actualYieldG = actualYield.toDoubleOrNull(),
             )
         }
-        return StoichWorkbenchState(balanceResult = balanced, reactantMassInputs = masses, limitingResult = lim)
+        return StoichWorkbenchState(
+            formulaInput = formula,
+            parseResult = parsed,
+            equationInput = equation,
+            balanceResult = balanced,
+            reactantMassInputs = masses,
+            actualYieldInput = actualYield,
+            limitingResult = lim,
+        )
     }
 
     fun handleShortcutAction(action: String?) {
@@ -159,10 +207,12 @@ class StoichLabViewModel @JvmOverloads constructor(
             StoichLabApp.ACTION_ORBITAL_LAB -> _activeModule.value = WorkbenchModule.ORBITALS
             StoichLabApp.ACTION_TITRATION -> _activeModule.value = WorkbenchModule.TITRATION
         }
+        savedStateHandle[KEY_MODULE] = _activeModule.value.name
     }
 
     fun selectModule(module: WorkbenchModule) {
         _activeModule.value = module
+        savedStateHandle[KEY_MODULE] = module.name
     }
 
     fun onResumeLifecycle() {
@@ -171,6 +221,7 @@ class StoichLabViewModel @JvmOverloads constructor(
     }
 
     fun setFormulaInput(formula: String) {
+        savedStateHandle[KEY_FORMULA] = formula
         val parsed = ChemicalFormulaParser.parse(formula)
         _stoichState.update { it.copy(formulaInput = formula, parseResult = parsed) }
         if (parsed is FormulaParseResult.Success) {
@@ -187,6 +238,7 @@ class StoichLabViewModel @JvmOverloads constructor(
         actualYield: String = _stoichState.value.actualYieldInput,
         rebalance: Boolean = false,
     ) {
+        savedStateHandle[KEY_EQUATION] = equation
         _stoichState.update {
             it.copy(equationInput = equation, reactantMassInputs = masses, actualYieldInput = actualYield)
         }
@@ -273,6 +325,7 @@ class StoichLabViewModel @JvmOverloads constructor(
         pka: String = _titrationState.value.pkaInput,
         diproticOverlay: Boolean = _titrationState.value.includeDiproticOverlay,
     ) {
+        savedStateHandle[KEY_TITRATION_SYS] = system.name
         val curve = TitrationEngine.computeCurve(
             system = system,
             analyteMolarity = analyteMolarity.toDoubleOrNull() ?: 0.10,
@@ -342,38 +395,42 @@ class StoichLabViewModel @JvmOverloads constructor(
     }
 
     fun selectElement(element: ElementInfo) {
+        savedStateHandle[KEY_ORBITAL_Z] = element.atomicNumber
         _orbitalState.update { it.copy(selectedElement = element) }
     }
 
     fun deleteRecord(id: String, isTitration: Boolean) {
         viewModelScope.launch {
             if (isTitration) dao.deleteTitration(id) else dao.deleteWorkbook(id)
+            cloudSyncRepository.deleteRemoteRecord(id, isTitration)
         }
     }
 
-    fun buildExportFile(format: ExportFormat): File? = when (format) {
-        ExportFormat.WORKBOOKS_CSV -> WorksheetExporter.writeTextShareFile(
-            getApplication(),
-            "stoichlab_workbooks.csv",
-            WorksheetExporter.buildWorkbooksCsv(workbooks.value, savedTitrations.value),
-        )
-        ExportFormat.LIMITING_CSV -> _stoichState.value.limitingResult?.let { lim ->
-            WorksheetExporter.writeTextShareFile(
+    suspend fun buildExportFile(format: ExportFormat): File? = withContext(Dispatchers.IO) {
+        when (format) {
+            ExportFormat.WORKBOOKS_CSV -> WorksheetExporter.writeTextShareFile(
                 getApplication(),
-                "stoichlab_limiting_worksheet.csv",
-                WorksheetExporter.buildLimitingWorksheetCsv(lim),
+                "stoichlab_workbooks.csv",
+                WorksheetExporter.buildWorkbooksCsv(workbooks.value, savedTitrations.value),
+            )
+            ExportFormat.LIMITING_CSV -> _stoichState.value.limitingResult?.let { lim ->
+                WorksheetExporter.writeTextShareFile(
+                    getApplication(),
+                    "stoichlab_limiting_worksheet.csv",
+                    WorksheetExporter.buildLimitingWorksheetCsv(lim),
+                )
+            }
+            ExportFormat.BACKUP_JSON -> WorksheetExporter.writeTextShareFile(
+                getApplication(),
+                "stoichlab_backup.json",
+                WorksheetExporter.buildBackupJson(workbooks.value, savedTitrations.value),
+            )
+            ExportFormat.PRELAB_PDF -> WorksheetExporter.generatePreLabPdfReport(
+                getApplication(),
+                workbooks.value,
+                savedTitrations.value,
             )
         }
-        ExportFormat.BACKUP_JSON -> WorksheetExporter.writeTextShareFile(
-            getApplication(),
-            "stoichlab_backup.json",
-            WorksheetExporter.buildBackupJson(workbooks.value, savedTitrations.value),
-        )
-        ExportFormat.PRELAB_PDF -> WorksheetExporter.generatePreLabPdfReport(
-            getApplication(),
-            workbooks.value,
-            savedTitrations.value,
-        )
     }
 
     fun importBackupJson(rawText: String): Boolean {
@@ -437,5 +494,13 @@ class StoichLabViewModel @JvmOverloads constructor(
     override fun onCleared() {
         super.onCleared()
         billingManager.destroy()
+    }
+
+    private companion object {
+        const val KEY_MODULE = "active_module"
+        const val KEY_FORMULA = "stoich_formula"
+        const val KEY_EQUATION = "stoich_equation"
+        const val KEY_TITRATION_SYS = "titration_system"
+        const val KEY_ORBITAL_Z = "orbital_z"
     }
 }

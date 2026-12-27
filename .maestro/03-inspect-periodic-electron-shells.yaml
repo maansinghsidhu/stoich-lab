@@ -1,0 +1,40 @@
+appId: com.northfield.stoichlab
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "tag_nav_orbitals"
+- assertVisible:
+    id: "tag_bohr_canvas"
+- assertVisible:
+    id: "tag_selected_element_title"
+- assertVisible:
+    id: "tag_orbital_aufbau"
+- tapOn:
+    id: "tag_orbital_search_input"
+- inputText: "Fe"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "tag_element_Fe"
+    direction: DOWN
+- tapOn:
+    id: "tag_element_Fe"
+- assertVisible:
+    text: ".*Iron \\(Fe\\).*"
+- takeScreenshot: "03-periodic-electron-shells"
+- tapOn:
+    id: "tag_nav_workbooks"
+- scrollUntilVisible:
+    element:
+      id: "tag_debug_pro_switch"
+    direction: DOWN
+- tapOn:
+    id: "tag_debug_pro_switch"
+- tapOn:
+    id: "tag_open_pro_sheet_btn"
+- assertVisible:
+    id: "tag_pro_sheet_title"
+- takeScreenshot: "04-pro-workbench-sheet"
+- tapOn:
+    id: "tag_pro_close_btn"

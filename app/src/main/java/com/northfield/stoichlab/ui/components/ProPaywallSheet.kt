@@ -199,7 +199,15 @@ private fun PlanOptionCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-                Text(price, style = TabularMetricMedium, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    text = price,
+                    style = TabularMetricMedium,
+                    color = if (highlighted) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
+                )
             }
             Button(onClick = onClick, modifier = Modifier.testTag(testTagName)) {
                 Text(stringResource(R.string.action_confirm))
