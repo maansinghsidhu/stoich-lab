@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Bangku Cepat StoichLab</string>
+    <string name="widget_description">Menunjukkan massa molar dan titik ekuivalen titrasi terbaru Anda</string>
+
+    <string name="shortcut_molar_short">Massa Molar</string>
+    <string name="shortcut_molar_long">Pengurai Massa Molar</string>
+    <string name="shortcut_limiting_short">Pereaksi Pembatas</string>
+    <string name="shortcut_limiting_long">Lab Pereaksi Pembatas</string>
+    <string name="shortcut_orbital_short">Orbital</string>
+    <string name="shortcut_orbital_long">Lab Kulit Periodik</string>
+    <string name="shortcut_titration_short">Titrasi</string>
+    <string name="shortcut_titration_long">Lab Kurva Titrasi</string>
+
+    <string name="nav_stoich">Stoikiometri</string>
+    <string name="nav_titration">Titrasi</string>
+    <string name="nav_orbitals">Orbital</string>
+    <string name="nav_workbooks">Buku Kerja</string>
+
+    <string name="rail_formula_label">Rumus</string>
+    <string name="rail_limiting_label">Pembatas</string>
+    <string name="rail_eq_label">Veq</string>
+
+    <string name="stoich_molar_card_title">Massa Molar &amp; Pengurai Rumus</string>
+    <string name="stoich_molar_input_label">Rumus kimia (mis. CuSO4·5H2O)</string>
+    <string name="stoich_molar_parse_btn">Urai Rumus</string>
+    <string name="stoich_molar_mass_unit">%1$.3f g/mol</string>
+    <string name="stoich_molar_save_btn">Simpan ke Buku Kerja</string>
+    <string name="stoich_molar_error_empty">Masukkan rumus kimia yang valid seperti H2O atau Ca3(PO4)2.</string>
+    <string name="stoich_element_breakdown">Komposisi Unsur</string>
+
+    <string name="stoich_balancer_card_title">Penyeimbang Reaksi &amp; Pereaksi Pembatas</string>
+    <string name="stoich_equation_label">Persamaan reaksi (gunakan -&gt; atau =)</string>
+    <string name="stoich_balance_btn">Seimbangkan &amp; Selesaikan</string>
+    <string name="stoich_balanced_header">Persamaan Seimbang</string>
+    <string name="stoich_reactant_mass_label">Massa (g)</string>
+    <string name="stoich_actual_yield_label">Hasil aktual dari %1$s (g)</string>
+    <string name="stoich_limiting_badge">Pereaksi Pembatas: %1$s</string>
+    <string name="stoich_theoretical_yield">Hasil Teoretis: %1$.3f g (%2$.4f mol)</string>
+    <string name="stoich_percent_yield">Persentase Hasil: %1$.2f%%</string>
+    <string name="stoich_dimensional_steps">Langkah Analisis Dimensional</string>
+    <string name="stoich_share_csv_btn">Bagikan Lembar Kerja CSV</string>
+    <string name="stoich_save_preset_btn">Simpan Reaksi</string>
+
+    <string name="stoich_ai_card_title">Lab Foto-ke-Stoikiometri AI</string>
+    <string name="stoich_ai_card_subtitle">Ekstrak reaktan, massa &amp; pemeriksaan galat hasil dari catatan lab atau foto via Gemini 2.5 Flash.</string>
+    <string name="stoich_ai_pick_photo">Pilih Foto Lab</string>
+    <string name="stoich_ai_analyze_text">Analisis Masalah</string>
+    <string name="stoich_ai_notes_label">Pengamatan lab atau prompt stoikiometri diketik</string>
+    <string name="stoich_ai_apply_btn">Terapkan ke Meja Kerja</string>
+    <string name="stoich_ai_loading">Menganalisis stoikiometri dengan Gemini...</string>
+    <string name="stoich_ai_offline_note">Pengurai deterministik offline aktif — siap tanpa jaringan.</string>
+
+    <string name="titration_title">Pembuat Kurva-S Titrasi pH</string>
+    <string name="titration_system_label">Sistem Asam-Basa</string>
+    <string name="titration_mode_strong_acid">Asam Kuat + Basa Kuat (HCl + NaOH)</string>
+    <string name="titration_mode_weak_acid">Asam Lemah + Basa Kuat (CH3COOH + NaOH)</string>
+    <string name="titration_mode_weak_base">Basa Lemah + Asam Kuat (NH3 + HCl)</string>
+    <string name="titration_mode_diprotic">Overlay Diprotik (H2C2O4 + NaOH)</string>
+    <string name="titration_analyte_molarity">Molaritas Analit (mol/L)</string>
+    <string name="titration_analyte_volume">Volume Analit (mL)</string>
+    <string name="titration_titrant_molarity">Molaritas Titran (mol/L)</string>
+    <string name="titration_eq_point_summary">Ekuivalen: %1$.2f mL pada pH %2$.2f</string>
+    <string name="titration_scrub_readout">Ditambahkan %1$.2f mL · pH %2$.2f</string>
+    <string name="titration_indicator_label">Indikator: %1$s</string>
+    <string name="titration_save_btn">Simpan Titrasi</string>
+    <string name="titration_overlay_toggle">Overlay Perbandingan Diprotik (Pro)</string>
+    <string name="titration_canvas_desc">Kanvas kurva titrasi pH interaktif</string>
+    <string name="titration_scrub_hint">Seret secara horizontal di sepanjang kurva untuk memeriksa pH pada volume titran yang ditambahkan.</string>
+
+    <string name="orbital_title">Tabel Periodik &amp; Lab Kulit Bohr</string>
+    <string name="orbital_search_label">Cari unsur, simbol, atau no. atom</string>
+    <string name="orbital_filter_all">Semua</string>
+    <string name="orbital_atomic_number">Z = %1$d</string>
+    <string name="orbital_atomic_mass">%1$.4f u</string>
+    <string name="orbital_valence_count">Valensi e⁻: %1$d</string>
+    <string name="orbital_config_label">Konfigurasi Aufbau</string>
+    <string name="orbital_shells_label">Okupansi Kulit (K ke Q)</string>
+    <string name="orbital_canvas_desc">Diagram orbital kulit elektron Bohr beranimasi untuk %1$s</string>
+    <string name="orbital_empty_search">Tidak ada unsur yang cocok dengan pencarian Anda.</string>
+    <string name="orbital_reset_search">Hapus Pencarian</string>
+
+    <string name="workbooks_title">Buku Kerja Lab &amp; Sinkronisasi</string>
+    <string name="workbooks_tab_experiments">Eksperimen</string>
+    <string name="workbooks_tab_titrations">Titrasi</string>
+    <string name="workbooks_empty_title">Belum ada buku kerja lab yang disimpan</string>
+    <string name="workbooks_empty_subtitle">Urai rumus kimia, seimbangkan reaksi, atau simpan kurva titrasi untuk membangun arsip lab offline Anda.</string>
+    <string name="workbooks_export_csv">Ekspor CSV</string>
+    <string name="workbooks_export_json">Ekspor JSON</string>
+    <string name="workbooks_export_pdf">Laporan PDF (Pro)</string>
+    <string name="workbooks_import_json">Impor JSON</string>
+    <string name="workbooks_delete_action">Hapus</string>
+    <string name="workbooks_delete_confirm_title">Hapus Catatan Lab?</string>
+    <string name="workbooks_delete_confirm_body">Hapus %1$s dari perangkat ini?</string>
+
+    <string name="action_cancel">Batal</string>
+    <string name="action_confirm">Konfirmasi</string>
+    <string name="action_close">Tutup</string>
+    <string name="action_open_pro">Tingkatkan ke StoichLab Pro</string>
+
+    <string name="pro_sheet_title">Meja Kerja StoichLab Pro</string>
+    <string name="pro_sheet_subtitle">Buka ekstraksi foto lab Gemini 2.5 Flash, overlay titrasi multiprotik, laporan lab PDF bermerek, dan sinkronisasi awan terenkripsi antar perangkat.</string>
+    <string name="pro_plan_monthly">Pro Bulanan</string>
+    <string name="pro_plan_yearly">Pro Tahunan (Nilai Terbaik)</string>
+    <string name="pro_plan_lifetime">Buka Kunci Lab Seumur Hidup</string>
+    <string name="pro_plan_monthly_price">$4.99 / bln</string>
+    <string name="pro_plan_yearly_price">$29.99 / thn</string>
+    <string name="pro_plan_lifetime_price">$49.99 sekali</string>
+    <string name="pro_restore_btn">Pulihkan Pembelian</string>
+    <string name="pro_active_badge">Pro Terbuka</string>
+
+    <string name="settings_card_title">Preferensi Instrumen &amp; Sinkronisasi</string>
+    <string name="settings_dynamic_color">Warna Dinamis Material You</string>
+    <string name="settings_theme_mode">Tampilan</string>
+    <string name="settings_theme_system">Sistem</string>
+    <string name="settings_theme_light">Terang</string>
+    <string name="settings_theme_dark">Gelap</string>
+    <string name="settings_debug_pro_preview">Pratinjau Debug/Uji Pro</string>
+    <string name="settings_sync_title">Sinkronisasi Awan Multi-Perangkat (Opsional)</string>
+    <string name="settings_sign_in_google">Masuk dengan Google</string>
+    <string name="settings_sign_out">Keluar</string>
+    <string name="settings_sync_now">Sinkronkan Sekarang</string>
+    <string name="settings_sync_status_local">Mode lokal utamakan-offline</string>
+    <string name="settings_sync_status_signed_in">Masuk sebagai %1$s</string>
+    <string name="settings_privacy_policy">Kebijakan Privasi</string>
+
+    <string name="widget_latest_label">Massa Molar Terbaru</string>
+    <string name="widget_open_bench">Buka StoichLab</string>
+
+    <string name="msg_saved_workbook">Disimpan ke Buku Kerja Lab</string>
+    <string name="msg_saved_titration">Kurva Titrasi Disimpan</string>
+    <string name="msg_export_ready">Lembar kerja siap dibagikan</string>
+    <string name="msg_import_done">Mengimpor %1$d catatan lab</string>
+    <string name="msg_import_invalid">Impor gagal: file tidak valid atau terlalu besar</string>
+    <string name="msg_sync_complete">Menyinkronkan %1$d catatan dengan awan</string>
+    <string name="msg_billing_restored">Pembelian diperbarui</string>
+    <string name="msg_billing_unavailable">Penagihan Play tidak tersedia secara offline — gunakan Pratinjau Debug untuk menguji fitur Pro.</string>
+</resources>

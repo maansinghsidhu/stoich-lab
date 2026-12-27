@@ -1,0 +1,6 @@
+Lançamento comercial inicial do StoichLab v1.0.0:
+- Bancada multicarregamento com vidraria científica e trilho dimensional ao vivo
+- Analisador de massa molar offline (hidratos e colchetes anidados), balanceador de Gauss-Jordan e passo a passo de reagente limitante
+- Tela interativa de curvas S de titulação pH com retícula no ponto de equivalência
+- Tabela periódica de 118 elementos com tela orbital de camadas de Bohr animada
+- Atalhos dinâmicos e widget de tela inicial Jetpack Glance

@@ -1,0 +1,6 @@
+Primo rilascio commerciale di StoichLab v1.0.0:
+- Banco di lavoro multi-scheda scientifico con guida dimensionale
+- Parser massa molare offline, bilanciatore Gauss-Jordan e passaggi reagente limitante
+- Canvas interattivo titolazione pH con mirino di equivalenza
+- Tavola periodica a 118 elementi con canvas orbitali di Bohr animati
+- App Shortcuts dinamiche e widget Glance

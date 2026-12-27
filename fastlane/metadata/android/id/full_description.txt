@@ -1,0 +1,13 @@
+StoichLab adalah meja kerja kimia presisi yang dirancang untuk kimia umum, lab AP/IB, dan stoikiometri analitik—100% dapat dijalankan secara offline untuk perhitungan inti tanpa iklan dan tanpa wajib login.
+
+MEJA KERJA UTAMA (GRATIS & OFFLINE)
+• Parser Massa Molar & Rumus: Mendukung tanda kurung bersarang, tanda kurung koordinasi, dan hidrat (seperti CuSO4·5H2O dan Ca3(PO4)2) dengan persentase massa unsur instan.
+• Penyeimbang Reaksi & Reagen Pembatas Tepat: Menggunakan eliminasi Gauss-Jordan matriks rasional eksak untuk menyeimbangkan persamaan redoks dan pembakaran, menentukan reagen pembatas, menghitung massa berlebih, dan menampilkan setiap langkah analisis dimensional.
+• Plotter S-Kurva Titrasi pH Interaktif: Geser horizontal di atas kurva asam/basa kuat, asam/basa lemah, dan buffer dengan pembacaan garis bidik titik ekuivalen langsung.
+• Lab Tabel Periodik & Orbital Bohr 118 Unsur: Cari ke-118 unsur, filter berdasarkan golongan kimia, dan saksikan animasi orbit cangkang elektron berdampingan dengan notasi Aufbau yang akurat.
+• Buku Kerja Lab & Ekspor CSV/JSON: Simpan reaksi dan kurva titrasi secara offline dan ekspor lembar kerja CSV yang bersih.
+
+STOICHLAB PRO (PENINGKATAN OPSI)
+• Lab Foto-ke-Stoikiometri Gemini 2.5 Flash: Pilih foto lembar kerja lab melalui Android Photo Picker bebas izin atau tempel catatan lab untuk mengekstrak reaktan, massa, dan pemeriksaan galat hasil.
+• Overlay Perbandingan Titrasi Diprotik: Bandingkan perilaku asam diprotik secara langsung dengan kurva monoprotik.
+• Laporan Pra-Lab PDF Berkelompok & Sinkronisasi Cloud Terenkripsi: Ekspor ringkasan lab PDF yang bersih dan sinkronkan buku kerja di berbagai perangkat.

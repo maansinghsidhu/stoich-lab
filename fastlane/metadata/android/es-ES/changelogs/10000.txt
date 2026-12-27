@@ -1,0 +1,6 @@
+Lanzamiento inicial de StoichLab v1.0.0:
+- Banco multitarjeta con riel dimensional en vivo
+- Masa molar sin conexión (hidratos y paréntesis), balanceador Gauss-Jordan y reactivo limitante
+- Lienzo de curvas S de titulación pH con punto de equivalencia
+- Tabla periódica de 118 elementos con lienzo orbital de Bohr animado
+- Accesos directos dinámicos y widget de inicio Jetpack Glance

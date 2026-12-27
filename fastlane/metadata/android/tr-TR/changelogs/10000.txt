@@ -1,0 +1,6 @@
+StoichLab v1.0.0 ilk ticari sürümü:
+- Canlı boyutsal raylı hassas bilimsel çoklu kart tezgahı
+- Çevrimdışı mol kütlesi ayrıştırıcısı, Gauss-Jordan reaksiyon denklekleştiricisi
+- Eşdeğerlik noktası taramalı interaktif pH titrasyon tuvali
+- Animasyonlu Bohr elektron katman orbital tuvaline sahip 118 elementli periyodik tablo
+- Dinamik Uygulama Kısayolları ve Glance ana ekran widget'ı
