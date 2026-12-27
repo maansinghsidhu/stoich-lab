@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_name">Banc rapide StoichLab</string>
-    <string name="widget_description">Affiche votre dernière masse molaire et le point d'équivalence de titrage</string>
+    <string name="widget_description">Affiche votre dernière masse molaire et le point d\'équivalence de titrage</string>
 
     <string name="shortcut_molar_short">Masse molaire</string>
     <string name="shortcut_molar_long">Analyseur de masse molaire</string>
@@ -38,16 +38,16 @@
     <string name="stoich_limiting_badge">Réactif limitant : %1$s</string>
     <string name="stoich_theoretical_yield">Rendement théorique : %1$.3f g (%2$.4f mol)</string>
     <string name="stoich_percent_yield">Pourcentage de rendement : %1$.2f%%</string>
-    <string name="stoich_dimensional_steps">Étapes d'analyse dimensionnelle</string>
+    <string name="stoich_dimensional_steps">Étapes d\'analyse dimensionnelle</string>
     <string name="stoich_share_csv_btn">Partager la feuille CSV</string>
     <string name="stoich_save_preset_btn">Enregistrer la réaction</string>
 
     <string name="stoich_ai_card_title">Laboratoire de stœchiométrie par photo avec IA</string>
-    <string name="stoich_ai_card_subtitle">Extrayez réactifs, masses et contrôles d'erreur de rendement à partir de notes ou photos de labo via Gemini 2.5 Flash.</string>
+    <string name="stoich_ai_card_subtitle">Extrayez réactifs, masses et contrôles d\'erreur de rendement à partir de notes ou photos de labo via Gemini 2.5 Flash.</string>
     <string name="stoich_ai_pick_photo">Choisir une photo de labo</string>
     <string name="stoich_ai_analyze_text">Analyser le problème</string>
     <string name="stoich_ai_notes_label">Observation de laboratoire ou consigne stœchiométrique</string>
-    <string name="stoich_ai_apply_btn">Appliquer à l'établi</string>
+    <string name="stoich_ai_apply_btn">Appliquer à l\'établi</string>
     <string name="stoich_ai_loading">Analyse stœchiométrique avec Gemini...</string>
     <string name="stoich_ai_offline_note">Analyseur déterministe hors ligne actif — prêt sans réseau.</string>
 
@@ -66,7 +66,7 @@
     <string name="titration_save_btn">Enregistrer le titrage</string>
     <string name="titration_overlay_toggle">Superposition de comparaison diprotique (Pro)</string>
     <string name="titration_canvas_desc">Canevas interactif de courbe de titrage pH</string>
-    <string name="titration_scrub_hint">Faites glisser horizontalement sur la courbe pour inspecter le pH à n'importe quel volume de titrant ajouté.</string>
+    <string name="titration_scrub_hint">Faites glisser horizontalement sur la courbe pour inspecter le pH à n\'importe quel volume de titrant ajouté.</string>
 
     <string name="orbital_title">Tableau périodique et labo de couches de Bohr</string>
     <string name="orbital_search_label">Rechercher un élément, symbole ou n° atomique</string>
@@ -74,7 +74,7 @@
     <string name="orbital_atomic_number">Z = %1$d</string>
     <string name="orbital_atomic_mass">%1$.4f u</string>
     <string name="orbital_valence_count">Électrons de valence : %1$d</string>
-    <string name="orbital_config_label">Configuration d'Aufbau</string>
+    <string name="orbital_config_label">Configuration d\'Aufbau</string>
     <string name="orbital_shells_label">Occupation des couches (K à Q)</string>
     <string name="orbital_canvas_desc">Diagramme orbital animé des couches électroniques de Bohr pour %1$s</string>
     <string name="orbital_empty_search">Aucun élément ne correspond à votre recherche.</string>
@@ -90,7 +90,7 @@
     <string name="workbooks_export_pdf">Rapport PDF (Pro)</string>
     <string name="workbooks_import_json">Importer JSON</string>
     <string name="workbooks_delete_action">Supprimer</string>
-    <string name="workbooks_delete_confirm_title">Supprimer l'enregistrement de labo ?</string>
+    <string name="workbooks_delete_confirm_title">Supprimer l\'enregistrement de labo ?</string>
     <string name="workbooks_delete_confirm_body">Retirer %1$s de cet appareil ?</string>
 
     <string name="action_cancel">Annuler</string>
@@ -99,7 +99,7 @@
     <string name="action_open_pro">Passer à StoichLab Pro</string>
 
     <string name="pro_sheet_title">Établi StoichLab Pro</string>
-    <string name="pro_sheet_subtitle">Débloquez l'extraction de photos de labo par Gemini 2.5 Flash, les superpositions de titrage multiprotique, les rapports de labo PDF personnalisés et la synchronisation cloud chiffrée multi-appareils.</string>
+    <string name="pro_sheet_subtitle">Débloquez l\'extraction de photos de labo par Gemini 2.5 Flash, les superpositions de titrage multiprotique, les rapports de labo PDF personnalisés et la synchronisation cloud chiffrée multi-appareils.</string>
     <string name="pro_plan_monthly">Pro mensuel</string>
     <string name="pro_plan_yearly">Pro annuel (Meilleure offre)</string>
     <string name="pro_plan_lifetime">Déblocage labo à vie</string>
@@ -109,13 +109,13 @@
     <string name="pro_restore_btn">Restaurer les achats</string>
     <string name="pro_active_badge">Pro débloqué</string>
 
-    <string name="settings_card_title">Préférences d'instruments et synchronisation</string>
+    <string name="settings_card_title">Préférences d\'instruments et synchronisation</string>
     <string name="settings_dynamic_color">Couleur dynamique Material You</string>
     <string name="settings_theme_mode">Apparence</string>
     <string name="settings_theme_system">Système</string>
     <string name="settings_theme_light">Clair</string>
     <string name="settings_theme_dark">Sombre</string>
-    <string name="settings_debug_pro_preview">Déboguer/Tester l'aperçu Pro</string>
+    <string name="settings_debug_pro_preview">Déboguer/Tester l\'aperçu Pro</string>
     <string name="settings_sync_title">Synchronisation cloud multi-appareils (Facultatif)</string>
     <string name="settings_sign_in_google">Se connecter avec Google</string>
     <string name="settings_sign_out">Se déconnecter</string>
@@ -131,8 +131,8 @@
     <string name="msg_saved_titration">Courbe de titrage enregistrée</string>
     <string name="msg_export_ready">Feuille prête à être partagée</string>
     <string name="msg_import_done">%1$d enregistrements de labo importés</string>
-    <string name="msg_import_invalid">Échec de l'importation : fichier invalide ou trop volumineux</string>
+    <string name="msg_import_invalid">Échec de l\'importation : fichier invalide ou trop volumineux</string>
     <string name="msg_sync_complete">%1$d enregistrements synchronisés avec le cloud</string>
     <string name="msg_billing_restored">Achats actualisés</string>
-    <string name="msg_billing_unavailable">Facturation Google Play indisponible hors ligne — utilisez l'aperçu de débogage pour tester les fonctionnalités Pro.</string>
+    <string name="msg_billing_unavailable">Facturation Google Play indisponible hors ligne — utilisez l\'aperçu de débogage pour tester les fonctionnalités Pro.</string>
 </resources>

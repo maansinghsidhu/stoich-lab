@@ -43,7 +43,7 @@
     <string name="stoich_save_preset_btn">Salva Reazione</string>
 
     <string name="stoich_ai_card_title">Laboratorio AI Foto-Stechiometria</string>
-    <string name="stoich_ai_card_subtitle">Estrai reagenti, masse e controlli d'errore da note di laboratorio o foto tramite Gemini 2.5 Flash.</string>
+    <string name="stoich_ai_card_subtitle">Estrai reagenti, masse e controlli d\'errore da note di laboratorio o foto tramite Gemini 2.5 Flash.</string>
     <string name="stoich_ai_pick_photo">Scegli Foto Lab</string>
     <string name="stoich_ai_analyze_text">Analizza Problema</string>
     <string name="stoich_ai_notes_label">Osservazione di laboratorio o prompt di stechiometria</string>
@@ -134,5 +134,5 @@
     <string name="msg_import_invalid">Importazione fallita: file non valido o troppo grande</string>
     <string name="msg_sync_complete">Sincronizzati %1$d record con il cloud</string>
     <string name="msg_billing_restored">Acquisti aggiornati</string>
-    <string name="msg_billing_unavailable">Play Billing non disponibile offline — usa l'anteprima di debug per testare Pro.</string>
+    <string name="msg_billing_unavailable">Play Billing non disponibile offline — usa l\'anteprima di debug per testare Pro.</string>
 </resources>

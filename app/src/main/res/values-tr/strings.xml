@@ -66,7 +66,7 @@
     <string name="titration_save_btn">Titrasyonu Kaydet</string>
     <string name="titration_overlay_toggle">Diprotik Karşılaştırma Katmanı (Pro)</string>
     <string name="titration_canvas_desc">Etkileşimli pH titrasyon eğrisi tuvali</string>
-    <string name="titration_scrub_hint">Eklenen herhangi bir titrant hacmindeki pH'ı incelemek için eğri üzerinde yatay olarak kaydırın.</string>
+    <string name="titration_scrub_hint">Eklenen herhangi bir titrant hacmindeki pH\'ı incelemek için eğri üzerinde yatay olarak kaydırın.</string>
 
     <string name="orbital_title">Periyodik Tablo &amp; Bohr Katman Laboratuvarı</string>
     <string name="orbital_search_label">Element, sembol veya atom numarası ara</string>
@@ -96,7 +96,7 @@
     <string name="action_cancel">İptal</string>
     <string name="action_confirm">Onayla</string>
     <string name="action_close">Kapat</string>
-    <string name="action_open_pro">StoichLab Pro'ya Yükselt</string>
+    <string name="action_open_pro">StoichLab Pro\'ya Yükselt</string>
 
     <string name="pro_sheet_title">StoichLab Pro Çalışma Tezgahı</string>
     <string name="pro_sheet_subtitle">Gemini 2.5 Flash lab fotoğraftan veri çıkarma, diprotik titrasyon katmanları, PDF raporları ve bulut senkronizasyonunu açın.</string>
