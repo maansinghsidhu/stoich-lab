@@ -1,6 +1,5 @@
 package com.northfield.stoichlab.ui.screens
 
-import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.LocalActivity
