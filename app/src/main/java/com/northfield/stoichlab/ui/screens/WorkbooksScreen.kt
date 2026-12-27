@@ -65,22 +65,6 @@ import java.util.Locale
 private const val PRIVACY_POLICY_URL =
     "https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#stoich-lab"
 
-data class WorkbooksCallbacks(
-    val onDeleteWorkbook: (String) -> Unit,
-    val onDeleteTitration: (String) -> Unit,
-    val onExportCsv: () -> Unit,
-    val onExportJson: () -> Unit,
-    val onExportPdf: () -> Unit,
-    val onImportJson: (String) -> Unit,
-    val onOpenProSheet: () -> Unit,
-    val onThemeModeChange: (ThemeMode) -> Unit,
-    val onDynamicColorChange: (Boolean) -> Unit,
-    val onDebugProChange: (Boolean) -> Unit,
-    val onSignInGoogle: (Activity) -> Unit,
-    val onSignOut: () -> Unit,
-    val onSyncNow: () -> Unit,
-)
-
 @Composable
 fun WorkbooksScreen(
     workbooks: List<LabWorkbookEntity>,
@@ -355,9 +339,8 @@ private fun ProUpgradeBannerCard(isProActive: Boolean, onOpenProSheet: () -> Uni
                 onClick = onOpenProSheet,
                 modifier = Modifier.fillMaxWidth().testTag("tag_open_pro_sheet_btn"),
             ) {
-                Text(
-                    if (isProActive) stringResource(R.string.pro_active_badge) else stringResource(R.string.action_open_pro),
-                )
+                val ctaRes = if (isProActive) R.string.pro_active_badge else R.string.action_open_pro
+                Text(stringResource(ctaRes))
             }
         }
     }
@@ -429,7 +412,9 @@ private fun PreferencesAndSyncCard(
                     }
                 } else {
                     Button(
-                        onClick = { if (preferences.isProActive) callbacks.onSyncNow() else callbacks.onOpenProSheet() },
+                        onClick = {
+                            if (preferences.isProActive) callbacks.onSyncNow() else callbacks.onOpenProSheet()
+                        },
                         enabled = !syncState.isSyncing,
                         modifier = Modifier.testTag("tag_sync_now_btn"),
                     ) {
@@ -476,7 +461,10 @@ private fun SettingSwitchRow(
 
 @Composable
 private fun EmptyRecordsView() {
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         Text(stringResource(R.string.workbooks_empty_title), style = MaterialTheme.typography.titleSmall)
         Text(
             text = stringResource(R.string.workbooks_empty_subtitle),

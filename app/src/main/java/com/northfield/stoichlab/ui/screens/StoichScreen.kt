@@ -1,6 +1,5 @@
 package com.northfield.stoichlab.ui.screens
 
-import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.os.Build
 import android.provider.MediaStore
@@ -58,21 +57,6 @@ import com.northfield.stoichlab.ui.theme.TabularMetricLarge
 import com.northfield.stoichlab.ui.theme.TabularMetricMedium
 import com.northfield.stoichlab.ui.theme.TabularMonoBody
 import java.util.Locale
-
-data class StoichCallbacks(
-    val onFormulaChange: (String) -> Unit,
-    val onEquationChange: (String) -> Unit,
-    val onApplyEquationPreset: (String, Map<String, String>) -> Unit,
-    val onBalanceClick: () -> Unit,
-    val onReactantMassChange: (String, String) -> Unit,
-    val onActualYieldChange: (String) -> Unit,
-    val onSaveWorkbook: () -> Unit,
-    val onShareLimitingCsv: () -> Unit,
-    val onAiNotesChange: (String) -> Unit,
-    val onRunAi: (Bitmap?) -> Unit,
-    val onApplyAi: () -> Unit,
-    val onOpenProSheet: () -> Unit,
-)
 
 @Composable
 fun StoichScreen(
@@ -434,7 +418,11 @@ private fun AiStoichCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.weight(1f),
                 ) {
-                    Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+                    Icon(
+                        imageVector = Icons.Filled.AutoAwesome,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.secondary,
+                    )
                     Text(stringResource(R.string.stoich_ai_card_title), style = MaterialTheme.typography.titleMedium)
                 }
                 AssistChip(
@@ -471,7 +459,10 @@ private fun AiStoichCard(
                 }
             }
             if (state.aiLoading) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
                     CircularProgressIndicator()
                     Text(stringResource(R.string.stoich_ai_loading), style = MaterialTheme.typography.bodySmall)
                 }
@@ -491,7 +482,9 @@ private fun AiExtractionBox(ext: StoichAiExtraction, onApply: () -> Unit) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(text = ext.source, style = MaterialTheme.typography.labelSmall)
             if (ext.equation.isNotBlank()) Text(text = ext.equation, style = TabularMonoBody)
-            if (ext.errorAnalysis.isNotBlank()) Text(text = ext.errorAnalysis, style = MaterialTheme.typography.bodySmall)
+            if (ext.errorAnalysis.isNotBlank()) {
+                Text(text = ext.errorAnalysis, style = MaterialTheme.typography.bodySmall)
+            }
             Button(
                 onClick = onApply,
                 modifier = Modifier.fillMaxWidth().testTag("tag_ai_apply_btn"),

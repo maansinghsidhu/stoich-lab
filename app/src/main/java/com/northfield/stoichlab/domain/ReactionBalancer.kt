@@ -352,25 +352,33 @@ object ReactionBalancer {
                 val temp = matrix[r]
                 matrix[r] = matrix[pivot]
                 matrix[pivot] = temp
-
-                val pivotVal = matrix[r][c]
-                for (j in c until cols) {
-                    matrix[r][j] = matrix[r][j] / pivotVal
-                }
-                for (i in 0 until rows) {
-                    if (i != r && !matrix[i][c].isZero) {
-                        val factor = matrix[i][c]
-                        for (j in c until cols) {
-                            matrix[i][j] = matrix[i][j] - factor * matrix[r][j]
-                        }
-                    }
-                }
+                eliminateColumn(matrix, r, c, rows, cols)
                 pivots += c
                 r++
             }
             c++
         }
         return pivots
+    }
+
+    private fun eliminateColumn(
+        matrix: Array<Array<Rational>>,
+        pivotRow: Int,
+        col: Int,
+        rows: Int,
+        cols: Int,
+    ) {
+        val pivotVal = matrix[pivotRow][col]
+        for (j in col until cols) {
+            matrix[pivotRow][j] = matrix[pivotRow][j] / pivotVal
+        }
+        for (i in 0 until rows) {
+            if (i == pivotRow || matrix[i][col].isZero) continue
+            val factor = matrix[i][col]
+            for (j in col until cols) {
+                matrix[i][j] = matrix[i][j] - factor * matrix[pivotRow][j]
+            }
+        }
     }
 
     private fun normalizeToPositiveIntegers(vector: Array<Rational>): List<Int>? {
