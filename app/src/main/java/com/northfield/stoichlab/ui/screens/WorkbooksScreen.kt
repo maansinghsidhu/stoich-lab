@@ -65,31 +65,32 @@ import java.util.Locale
 private const val PRIVACY_POLICY_URL =
     "https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#stoich-lab"
 
-@OptIn(ExperimentalLayoutApi::class)
+data class WorkbooksCallbacks(
+    val onDeleteWorkbook: (String) -> Unit,
+    val onDeleteTitration: (String) -> Unit,
+    val onExportCsv: () -> Unit,
+    val onExportJson: () -> Unit,
+    val onExportPdf: () -> Unit,
+    val onImportJson: (String) -> Unit,
+    val onOpenProSheet: () -> Unit,
+    val onThemeModeChange: (ThemeMode) -> Unit,
+    val onDynamicColorChange: (Boolean) -> Unit,
+    val onDebugProChange: (Boolean) -> Unit,
+    val onSignInGoogle: (Activity) -> Unit,
+    val onSignOut: () -> Unit,
+    val onSyncNow: () -> Unit,
+)
+
 @Composable
 fun WorkbooksScreen(
     workbooks: List<LabWorkbookEntity>,
     titrations: List<SavedTitrationEntity>,
     preferences: AppPreferences,
     syncState: SyncState,
-    onDeleteWorkbook: (String) -> Unit,
-    onDeleteTitration: (String) -> Unit,
-    onExportCsv: () -> Unit,
-    onExportJson: () -> Unit,
-    onExportPdf: () -> Unit,
-    onImportJson: (String) -> Unit,
-    onOpenProSheet: () -> Unit,
-    onThemeModeChange: (ThemeMode) -> Unit,
-    onDynamicColorChange: (Boolean) -> Unit,
-    onDebugProChange: (Boolean) -> Unit,
-    onSignInGoogle: (Activity) -> Unit,
-    onSignOut: () -> Unit,
-    onSyncNow: () -> Unit,
+    callbacks: WorkbooksCallbacks,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val activity = context as? Activity
-    var selectedTab by remember { mutableIntStateOf(0) }
     var pendingDelete by remember { mutableStateOf<Triple<String, String, Boolean>?>(null) }
 
     val importLauncher = rememberLauncherForActivityResult(
@@ -99,49 +100,17 @@ fun WorkbooksScreen(
             val text = context.contentResolver.openInputStream(uri)?.use { stream ->
                 WorksheetExporter.readBoundedStreamText(stream)
             }
-            if (text != null) {
-                onImportJson(text)
-            }
+            if (text != null) callbacks.onImportJson(text)
         }
     }
 
     pendingDelete?.let { (id, title, isTitration) ->
-        AlertDialog(
-            onDismissRequest = { pendingDelete = null },
-            title = {
-                Text(
-                    text = stringResource(R.string.workbooks_delete_confirm_title),
-                    modifier = Modifier.semantics { testTagsAsResourceId = true },
-                )
-            },
-            text = {
-                Text(
-                    text = stringResource(R.string.workbooks_delete_confirm_body, title),
-                    modifier = Modifier.semantics { testTagsAsResourceId = true },
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        if (isTitration) onDeleteTitration(id) else onDeleteWorkbook(id)
-                        pendingDelete = null
-                    },
-                    modifier = Modifier
-                        .semantics { testTagsAsResourceId = true }
-                        .testTag("tag_confirm_delete_btn"),
-                ) {
-                    Text(stringResource(R.string.action_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { pendingDelete = null },
-                    modifier = Modifier
-                        .semantics { testTagsAsResourceId = true }
-                        .testTag("tag_cancel_delete_btn"),
-                ) {
-                    Text(stringResource(R.string.action_cancel))
-                }
+        DeleteRecordDialog(
+            title = title,
+            onDismiss = { pendingDelete = null },
+            onConfirm = {
+                if (isTitration) callbacks.onDeleteTitration(id) else callbacks.onDeleteWorkbook(id)
+                pendingDelete = null
             },
         )
     }
@@ -153,318 +122,131 @@ fun WorkbooksScreen(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+        RecordsArchiveCard(
+            workbooks = workbooks,
+            titrations = titrations,
+            isProActive = preferences.isProActive,
+            onRequestDelete = { pendingDelete = it },
+            onExportCsv = callbacks.onExportCsv,
+            onExportJson = callbacks.onExportJson,
+            onExportPdf = callbacks.onExportPdf,
+            onOpenProSheet = callbacks.onOpenProSheet,
+            onLaunchImport = { importLauncher.launch(arrayOf("application/json", "text/*")) },
+        )
+        ProUpgradeBannerCard(
+            isProActive = preferences.isProActive,
+            onOpenProSheet = callbacks.onOpenProSheet,
+        )
+        PreferencesAndSyncCard(
+            preferences = preferences,
+            syncState = syncState,
+            callbacks = callbacks,
+        )
+    }
+}
+
+@Composable
+private fun DeleteRecordDialog(
+    title: String,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = stringResource(R.string.workbooks_delete_confirm_title),
+                modifier = Modifier.semantics { testTagsAsResourceId = true },
+            )
+        },
+        text = {
+            Text(
+                text = stringResource(R.string.workbooks_delete_confirm_body, title),
+                modifier = Modifier.semantics { testTagsAsResourceId = true },
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("tag_confirm_delete_btn"),
             ) {
-                Text(
-                    text = stringResource(R.string.workbooks_title),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-
-                TabRow(selectedTabIndex = selectedTab) {
-                    Tab(
-                        selected = selectedTab == 0,
-                        onClick = { selectedTab = 0 },
-                        text = { Text("${stringResource(R.string.workbooks_tab_experiments)} (${workbooks.size})") },
-                    )
-                    Tab(
-                        selected = selectedTab == 1,
-                        onClick = { selectedTab = 1 },
-                        text = { Text("${stringResource(R.string.workbooks_tab_titrations)} (${titrations.size})") },
-                    )
-                }
-
-                if (selectedTab == 0 && workbooks.isEmpty()) {
-                    EmptyRecordsView()
-                } else if (selectedTab == 0) {
-                    workbooks.forEach { w ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(text = w.title, style = MaterialTheme.typography.titleSmall)
-                                Text(
-                                    text = String.format(
-                                        Locale.US,
-                                        "%.3f g/mol · %s",
-                                        w.molarMassGPerMol,
-                                        w.equation.ifBlank { w.formula },
-                                    ),
-                                    style = TabularMonoBody,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            IconButton(
-                                onClick = { pendingDelete = Triple(w.id, w.title, false) },
-                                modifier = Modifier.testTag("tag_delete_workbook_${w.id}"),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.DeleteOutline,
-                                    contentDescription = stringResource(R.string.workbooks_delete_action),
-                                )
-                            }
-                        }
-                        HorizontalDivider()
-                    }
-                } else if (titrations.isEmpty()) {
-                    EmptyRecordsView()
-                } else {
-                    titrations.forEach { t ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(text = t.title, style = MaterialTheme.typography.titleSmall)
-                                Text(
-                                    text = String.format(
-                                        Locale.US,
-                                        "Veq %.2f mL · pH %.2f · %s",
-                                        t.eqVolumeMl,
-                                        t.eqPh,
-                                        t.indicator,
-                                    ),
-                                    style = TabularMonoBody,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            IconButton(
-                                onClick = { pendingDelete = Triple(t.id, t.title, true) },
-                                modifier = Modifier.testTag("tag_delete_titration_${t.id}"),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.DeleteOutline,
-                                    contentDescription = stringResource(R.string.workbooks_delete_action),
-                                )
-                            }
-                        }
-                        HorizontalDivider()
-                    }
-                }
-
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    OutlinedButton(
-                        onClick = onExportCsv,
-                        modifier = Modifier.testTag("tag_export_csv_btn"),
-                    ) {
-                        Icon(Icons.Filled.Share, contentDescription = null)
-                        Text(
-                            text = stringResource(R.string.workbooks_export_csv),
-                            modifier = Modifier.padding(start = 6.dp),
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = onExportJson,
-                        modifier = Modifier.testTag("tag_export_json_btn"),
-                    ) {
-                        Text(stringResource(R.string.workbooks_export_json))
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            if (preferences.isProActive) onExportPdf() else onOpenProSheet()
-                        },
-                        modifier = Modifier.testTag("tag_export_pdf_btn"),
-                    ) {
-                        Icon(Icons.Filled.PictureAsPdf, contentDescription = null)
-                        Text(
-                            text = stringResource(R.string.workbooks_export_pdf),
-                            modifier = Modifier.padding(start = 6.dp),
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = { importLauncher.launch(arrayOf("application/json", "text/*")) },
-                        modifier = Modifier.testTag("tag_import_json_btn"),
-                    ) {
-                        Icon(Icons.Filled.UploadFile, contentDescription = null)
-                        Text(
-                            text = stringResource(R.string.workbooks_import_json),
-                            modifier = Modifier.padding(start = 6.dp),
-                        )
-                    }
-                }
+                Text(stringResource(R.string.action_confirm))
             }
-        }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("tag_cancel_delete_btn"),
+            ) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
+    )
+}
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary),
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RecordsArchiveCard(
+    workbooks: List<LabWorkbookEntity>,
+    titrations: List<SavedTitrationEntity>,
+    isProActive: Boolean,
+    onRequestDelete: (Triple<String, String, Boolean>) -> Unit,
+    onExportCsv: () -> Unit,
+    onExportJson: () -> Unit,
+    onExportPdf: () -> Unit,
+    onOpenProSheet: () -> Unit,
+    onLaunchImport: () -> Unit,
+) {
+    var selectedTab by remember { mutableIntStateOf(0) }
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.workbooks_title), style = MaterialTheme.typography.titleMedium)
+            TabRow(selectedTabIndex = selectedTab) {
+                Tab(
+                    selected = selectedTab == 0,
+                    onClick = { selectedTab = 0 },
+                    text = { Text("${stringResource(R.string.workbooks_tab_experiments)} (${workbooks.size})") },
+                )
+                Tab(
+                    selected = selectedTab == 1,
+                    onClick = { selectedTab = 1 },
+                    text = { Text("${stringResource(R.string.workbooks_tab_titrations)} (${titrations.size})") },
+                )
+            }
+            if (selectedTab == 0) {
+                WorkbookListContent(workbooks = workbooks, onDelete = { id, title ->
+                    onRequestDelete(Triple(id, title, false))
+                })
+            } else {
+                TitrationListContent(titrations = titrations, onDelete = { id, title ->
+                    onRequestDelete(Triple(id, title, true))
+                })
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                OutlinedButton(onClick = onExportCsv, modifier = Modifier.testTag("tag_export_csv_btn")) {
+                    Icon(Icons.Filled.Share, contentDescription = null)
+                    Text(stringResource(R.string.workbooks_export_csv), modifier = Modifier.padding(start = 6.dp))
+                }
+                OutlinedButton(onClick = onExportJson, modifier = Modifier.testTag("tag_export_json_btn")) {
+                    Text(stringResource(R.string.workbooks_export_json))
+                }
+                OutlinedButton(
+                    onClick = { if (isProActive) onExportPdf() else onOpenProSheet() },
+                    modifier = Modifier.testTag("tag_export_pdf_btn"),
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Science,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
-                    Text(
-                        text = stringResource(R.string.pro_sheet_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
+                    Icon(Icons.Filled.PictureAsPdf, contentDescription = null)
+                    Text(stringResource(R.string.workbooks_export_pdf), modifier = Modifier.padding(start = 6.dp))
                 }
-                Text(
-                    text = stringResource(R.string.pro_sheet_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
-                Button(
-                    onClick = onOpenProSheet,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("tag_open_pro_sheet_btn"),
-                ) {
-                    Text(
-                        text = if (preferences.isProActive) {
-                            stringResource(R.string.pro_active_badge)
-                        } else {
-                            stringResource(R.string.action_open_pro)
-                        },
-                    )
-                }
-            }
-        }
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_card_title),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-
-                Text(
-                    text = stringResource(R.string.settings_theme_mode),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ThemeMode.entries.forEach { mode ->
-                        val res = when (mode) {
-                            ThemeMode.SYSTEM -> R.string.settings_theme_system
-                            ThemeMode.LIGHT -> R.string.settings_theme_light
-                            ThemeMode.DARK -> R.string.settings_theme_dark
-                        }
-                        FilterChip(
-                            selected = preferences.themeMode == mode,
-                            onClick = { onThemeModeChange(mode) },
-                            label = { Text(stringResource(res)) },
-                        )
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_dynamic_color),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Switch(
-                        checked = preferences.dynamicColorEnabled,
-                        onCheckedChange = onDynamicColorChange,
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_debug_pro_preview),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Switch(
-                        checked = preferences.debugProPreview,
-                        onCheckedChange = onDebugProChange,
-                        modifier = Modifier.testTag("tag_debug_pro_switch"),
-                    )
-                }
-
-                HorizontalDivider()
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(Icons.Filled.CloudSync, contentDescription = null)
-                    Text(
-                        text = stringResource(R.string.settings_sync_title),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                }
-                Text(
-                    text = if (syncState.signedInEmail != null) {
-                        stringResource(R.string.settings_sync_status_signed_in, syncState.signedInEmail)
-                    } else {
-                        stringResource(R.string.settings_sync_status_local)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (syncState.signedInEmail == null) {
-                        OutlinedButton(
-                            onClick = { if (activity != null) onSignInGoogle(activity) },
-                            modifier = Modifier.testTag("tag_google_signin_btn"),
-                        ) {
-                            Text(stringResource(R.string.settings_sign_in_google))
-                        }
-                    } else {
-                        Button(
-                            onClick = { if (preferences.isProActive) onSyncNow() else onOpenProSheet() },
-                            enabled = !syncState.isSyncing,
-                            modifier = Modifier.testTag("tag_sync_now_btn"),
-                        ) {
-                            Text(stringResource(R.string.settings_sync_now))
-                        }
-                        OutlinedButton(onClick = onSignOut) {
-                            Text(stringResource(R.string.settings_sign_out))
-                        }
-                    }
-                }
-
-                TextButton(
-                    onClick = {
-                        runCatching {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)))
-                        }
-                    },
-                ) {
-                    Text(stringResource(R.string.settings_privacy_policy))
+                OutlinedButton(onClick = onLaunchImport, modifier = Modifier.testTag("tag_import_json_btn")) {
+                    Icon(Icons.Filled.UploadFile, contentDescription = null)
+                    Text(stringResource(R.string.workbooks_import_json), modifier = Modifier.padding(start = 6.dp))
                 }
             }
         }
@@ -472,17 +254,230 @@ fun WorkbooksScreen(
 }
 
 @Composable
-private fun EmptyRecordsView() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+private fun WorkbookListContent(
+    workbooks: List<LabWorkbookEntity>,
+    onDelete: (String, String) -> Unit,
+) {
+    if (workbooks.isEmpty()) {
+        EmptyRecordsView()
+        return
+    }
+    workbooks.forEach { w ->
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(w.title, style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = String.format(
+                        Locale.US,
+                        "%.3f g/mol · %s",
+                        w.molarMassGPerMol,
+                        w.equation.ifBlank { w.formula },
+                    ),
+                    style = TabularMonoBody,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(
+                onClick = { onDelete(w.id, w.title) },
+                modifier = Modifier.testTag("tag_delete_workbook_${w.id}"),
+            ) {
+                Icon(Icons.Filled.DeleteOutline, contentDescription = stringResource(R.string.workbooks_delete_action))
+            }
+        }
+        HorizontalDivider()
+    }
+}
+
+@Composable
+private fun TitrationListContent(
+    titrations: List<SavedTitrationEntity>,
+    onDelete: (String, String) -> Unit,
+) {
+    if (titrations.isEmpty()) {
+        EmptyRecordsView()
+        return
+    }
+    titrations.forEach { t ->
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(t.title, style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = String.format(Locale.US, "Veq %.2f mL · pH %.2f · %s", t.eqVolumeMl, t.eqPh, t.indicator),
+                    style = TabularMonoBody,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(
+                onClick = { onDelete(t.id, t.title) },
+                modifier = Modifier.testTag("tag_delete_titration_${t.id}"),
+            ) {
+                Icon(Icons.Filled.DeleteOutline, contentDescription = stringResource(R.string.workbooks_delete_action))
+            }
+        }
+        HorizontalDivider()
+    }
+}
+
+@Composable
+private fun ProUpgradeBannerCard(isProActive: Boolean, onOpenProSheet: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary),
     ) {
-        Text(
-            text = stringResource(R.string.workbooks_empty_title),
-            style = MaterialTheme.typography.titleSmall,
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(
+                    Icons.Filled.Science,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+                Text(
+                    text = stringResource(R.string.pro_sheet_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            }
+            Text(
+                text = stringResource(R.string.pro_sheet_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            Button(
+                onClick = onOpenProSheet,
+                modifier = Modifier.fillMaxWidth().testTag("tag_open_pro_sheet_btn"),
+            ) {
+                Text(
+                    if (isProActive) stringResource(R.string.pro_active_badge) else stringResource(R.string.action_open_pro),
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PreferencesAndSyncCard(
+    preferences: AppPreferences,
+    syncState: SyncState,
+    callbacks: WorkbooksCallbacks,
+) {
+    val context = LocalContext.current
+    val activity = context as? Activity
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.settings_card_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_theme_mode), style = MaterialTheme.typography.labelLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ThemeMode.entries.forEach { mode ->
+                    val res = when (mode) {
+                        ThemeMode.SYSTEM -> R.string.settings_theme_system
+                        ThemeMode.LIGHT -> R.string.settings_theme_light
+                        ThemeMode.DARK -> R.string.settings_theme_dark
+                    }
+                    FilterChip(
+                        selected = preferences.themeMode == mode,
+                        onClick = { callbacks.onThemeModeChange(mode) },
+                        label = { Text(stringResource(res)) },
+                    )
+                }
+            }
+            SettingSwitchRow(
+                label = stringResource(R.string.settings_dynamic_color),
+                checked = preferences.dynamicColorEnabled,
+                onCheckedChange = callbacks.onDynamicColorChange,
+            )
+            SettingSwitchRow(
+                label = stringResource(R.string.settings_debug_pro_preview),
+                checked = preferences.debugProPreview,
+                onCheckedChange = callbacks.onDebugProChange,
+                testTag = "tag_debug_pro_switch",
+            )
+            HorizontalDivider()
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Filled.CloudSync, contentDescription = null)
+                Text(stringResource(R.string.settings_sync_title), style = MaterialTheme.typography.titleSmall)
+            }
+            Text(
+                text = if (syncState.signedInEmail != null) {
+                    stringResource(R.string.settings_sync_status_signed_in, syncState.signedInEmail)
+                } else {
+                    stringResource(R.string.settings_sync_status_local)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (syncState.signedInEmail == null) {
+                    OutlinedButton(
+                        onClick = { if (activity != null) callbacks.onSignInGoogle(activity) },
+                        modifier = Modifier.testTag("tag_google_signin_btn"),
+                    ) {
+                        Text(stringResource(R.string.settings_sign_in_google))
+                    }
+                } else {
+                    Button(
+                        onClick = { if (preferences.isProActive) callbacks.onSyncNow() else callbacks.onOpenProSheet() },
+                        enabled = !syncState.isSyncing,
+                        modifier = Modifier.testTag("tag_sync_now_btn"),
+                    ) {
+                        Text(stringResource(R.string.settings_sync_now))
+                    }
+                    OutlinedButton(onClick = callbacks.onSignOut) {
+                        Text(stringResource(R.string.settings_sign_out))
+                    }
+                }
+            }
+            TextButton(
+                onClick = {
+                    runCatching {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)))
+                    }
+                },
+            ) {
+                Text(stringResource(R.string.settings_privacy_policy))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingSwitchRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    testTag: String? = null,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            modifier = if (testTag != null) Modifier.testTag(testTag) else Modifier,
         )
+    }
+}
+
+@Composable
+private fun EmptyRecordsView() {
+    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.workbooks_empty_title), style = MaterialTheme.typography.titleSmall)
         Text(
             text = stringResource(R.string.workbooks_empty_subtitle),
             style = MaterialTheme.typography.bodySmall,

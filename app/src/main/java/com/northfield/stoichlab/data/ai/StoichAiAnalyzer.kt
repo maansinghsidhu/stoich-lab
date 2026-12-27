@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
-import com.google.firebase.ai.GenerativeBackend
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.content
 import com.northfield.stoichlab.domain.BalanceResult
@@ -34,7 +33,9 @@ class StoichAiAnalyzer(private val context: Context) {
 
     suspend fun analyze(promptText: String, bitmap: Bitmap?): StoichAiExtraction =
         withContext(Dispatchers.IO) {
-            val firebaseReady = runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
+            val firebaseReady = runCatching {
+                FirebaseApp.getApps(context).isNotEmpty()
+            }.getOrDefault(false)
             if (firebaseReady) {
                 val live = runCatching { invokeGemini(promptText, bitmap) }.getOrNull()
                 if (live != null && (live.equation.isNotBlank() || live.formula.isNotBlank())) {
@@ -45,15 +46,16 @@ class StoichAiAnalyzer(private val context: Context) {
         }
 
     private suspend fun invokeGemini(promptText: String, bitmap: Bitmap?): StoichAiExtraction? {
-        val model = Firebase.ai(backend = GenerativeBackend.googleAI())
-            .generativeModel(modelName = "gemini-2.5-flash")
+        val model = Firebase.ai.generativeModel(modelName = "gemini-2.5-flash")
 
         val instruction = buildString {
             appendLine("You are an analytical chemistry stoichiometry assistant.")
-            appendLine("Extract the chemical formula, unbalanced or balanced reaction equation (using '->'),")
-            appendLine("reactant masses in grams as a JSON map, optional actualYieldG, and concise errorAnalysis.")
-            appendLine("Reply ONLY with raw JSON matching:")
-            appendLine("""{"formula":"...","equation":"A + B -> C","reactantMasses":{"A":10.0},"actualYieldG":null,"errorAnalysis":"..."}""")
+            appendLine("Extract chemical formula, equation (using '->'), reactantMasses in g,")
+            appendLine("optional actualYieldG, and concise errorAnalysis as strict JSON:")
+            appendLine(
+                """{"formula":"...","equation":"A + B -> C",""" +
+                    """"reactantMasses":{"A":10.0},"actualYieldG":null,"errorAnalysis":"..."}""",
+            )
             if (promptText.isNotBlank()) {
                 appendLine("Lab notes: $promptText")
             }
@@ -76,21 +78,22 @@ class StoichAiAnalyzer(private val context: Context) {
     fun deterministicFallback(promptText: String, hasImage: Boolean = false): StoichAiExtraction {
         val trimmed = promptText.trim()
         if (trimmed.isEmpty()) {
+            val msg = if (hasImage) {
+                "Preview mode extracted sample lab photo data. Connect Firebase AI for live OCR."
+            } else {
+                "Loaded classic iron oxidation benchmark for offline verification."
+            }
             return StoichAiExtraction(
                 formula = "CuSO4·5H2O",
                 equation = "Fe + O2 -> Fe2O3",
                 reactantMasses = mapOf("Fe" to 15.0, "O2" to 8.0),
-                errorAnalysis = if (hasImage) {
-                    "Preview mode extracted sample lab photo data. Connect network with Firebase AI provisioned for live OCR."
-                } else {
-                    "Loaded classic iron oxidation benchmark for offline verification."
-                },
+                errorAnalysis = msg,
                 source = "Offline Deterministic Preview",
             )
         }
 
-        val eqMatch = Regex("([A-Za-z0-9()\\[\\]·.*+\\s]+(?:->|→|=>|=)[A-Za-z0-9()\\[\\]·.*+\\s]+)")
-            .find(trimmed)?.value?.trim().orEmpty()
+        val eqRegex = Regex("([A-Za-z0-9()\\[\\]·.*+\\s]+(?:->|→|=>|=)[A-Za-z0-9()\\[\\]·.*+\\s]+)")
+        val eqMatch = eqRegex.find(trimmed)?.value?.trim().orEmpty()
         val normalizedEq = eqMatch.replace("→", "->").replace("=>", "->").replace("=", "->")
 
         val masses = linkedMapOf<String, Double>()
@@ -113,9 +116,9 @@ class StoichAiAnalyzer(private val context: Context) {
         val balanced = if (normalizedEq.isNotBlank()) ReactionBalancer.balance(normalizedEq) else null
         val analysis = when (balanced) {
             is BalanceResult.Success ->
-                "Balanced as ${balanced.formattedEquation}. Check anhydrous vs hydrate mass and transfer losses."
+                "Balanced as ${balanced.formattedEquation}. Check anhydrous vs hydrate mass."
             else ->
-                "Parsed $extractedFormula cleanly offline. Enter full reaction with '->' for limiting-reagent verification."
+                "Parsed $extractedFormula offline. Enter reaction with '->' for limiting-reagent steps."
         }
 
         return StoichAiExtraction(

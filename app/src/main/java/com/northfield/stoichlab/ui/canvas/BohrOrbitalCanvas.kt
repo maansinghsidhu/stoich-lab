@@ -78,7 +78,11 @@ fun BohrOrbitalCanvas(
                 val t = (shellIdx + 1).toFloat() / shellCount.toFloat()
                 val radius = nucleusRadius + 14.dp.toPx() + t * (maxRadius - nucleusRadius - 14.dp.toPx())
                 val isValence = shellIdx == element.shells.lastIndex
-                val speedFactor = if (shellIdx % 2 == 0) 1f + (shellCount - shellIdx) * 0.25f else -(1f + shellIdx * 0.2f)
+                val speedFactor = if (shellIdx % 2 == 0) {
+                    1f + (shellCount - shellIdx) * 0.25f
+                } else {
+                    -(1f + shellIdx * 0.2f)
+                }
                 val shellBaseRad = ((baseAngleDeg * speedFactor) % 360f) * (PI / 180.0)
 
                 drawCircle(

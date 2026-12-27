@@ -1,6 +1,7 @@
 package com.northfield.stoichlab.domain
 
 import java.math.BigInteger
+import java.util.Locale
 import kotlin.math.abs
 
 data class BalancedSpecies(
@@ -94,57 +95,26 @@ object ReactionBalancer {
         }
     }
 
+    private data class ParsedSides(
+        val reactants: List<FormulaParseResult.Success>,
+        val products: List<FormulaParseResult.Success>,
+    )
+
     fun balance(rawEquation: String): BalanceResult {
-        val cleaned = ChemicalFormulaParser.normalizeSubscripts(rawEquation.trim())
-            .replace("→", "->")
-            .replace("=>", "->")
-            .replace("=", "->")
-        val sides = cleaned.split("->")
-        if (sides.size != 2) {
-            return BalanceResult.Error("Use '->' or '=' to separate reactants and products.")
+        val sidesResult = parseEquationSides(rawEquation)
+        val parsed = sidesResult.getOrElse { err ->
+            return BalanceResult.Error(err.message ?: "Invalid reaction equation.")
         }
 
-        val reactantTokens = splitSpecies(sides[0])
-        val productTokens = splitSpecies(sides[1])
-        if (reactantTokens.isEmpty() || productTokens.isEmpty()) {
-            return BalanceResult.Error("Provide at least one reactant and one product.")
-        }
-
-        val parsedReactants = mutableListOf<FormulaParseResult.Success>()
-        for (token in reactantTokens) {
-            when (val res = ChemicalFormulaParser.parse(stripLeadingCoefficient(token))) {
-                is FormulaParseResult.Success -> parsedReactants += res
-                is FormulaParseResult.Error -> return BalanceResult.Error("Reactant '$token': ${res.message}")
-            }
-        }
-
-        val parsedProducts = mutableListOf<FormulaParseResult.Success>()
-        for (token in productTokens) {
-            when (val res = ChemicalFormulaParser.parse(stripLeadingCoefficient(token))) {
-                is FormulaParseResult.Success -> parsedProducts += res
-                is FormulaParseResult.Error -> return BalanceResult.Error("Product '$token': ${res.message}")
-            }
-        }
-
-        val allSpecies = parsedReactants + parsedProducts
+        val allSpecies = parsed.reactants + parsed.products
         val elements = allSpecies.flatMap { it.elementCounts.keys }.distinct()
         if (elements.isEmpty()) {
             return BalanceResult.Error("No elements found in equation.")
         }
 
-        val numRows = elements.size
-        val numCols = allSpecies.size
-        val matrix = Array(numRows) { r ->
-            val elem = elements[r]
-            Array(numCols) { c ->
-                val count = allSpecies[c].elementCounts[elem] ?: 0
-                val signed = if (c < parsedReactants.size) count else -count
-                Rational.of(signed)
-            }
-        }
-
-        val pivotCols = rref(matrix, numRows, numCols)
-        val freeCols = (0 until numCols).filter { it !in pivotCols }
+        val matrix = buildStoichMatrix(elements, parsed.reactants.size, allSpecies)
+        val pivotCols = rref(matrix, elements.size, allSpecies.size)
+        val freeCols = allSpecies.indices.filter { it !in pivotCols }
         if (freeCols.size != 1) {
             return BalanceResult.Error(
                 if (freeCols.isEmpty()) {
@@ -156,7 +126,7 @@ object ReactionBalancer {
         }
 
         val freeCol = freeCols.first()
-        val rawVector = Array(numCols) { Rational.ZERO }
+        val rawVector = Array(allSpecies.size) { Rational.ZERO }
         rawVector[freeCol] = Rational.ONE
         for ((rowIdx, pivotCol) in pivotCols.withIndex()) {
             rawVector[pivotCol] = -matrix[rowIdx][freeCol]
@@ -165,15 +135,15 @@ object ReactionBalancer {
         val intCoeffs = normalizeToPositiveIntegers(rawVector)
             ?: return BalanceResult.Error("Could not find positive integer coefficients for this reaction.")
 
-        if (!verifyBalance(elements, parsedReactants.size, allSpecies, intCoeffs)) {
+        if (!verifyBalance(elements, parsed.reactants.size, allSpecies, intCoeffs)) {
             return BalanceResult.Error("Element conservation verification failed.")
         }
 
-        val reactants = parsedReactants.mapIndexed { i, sp ->
+        val reactants = parsed.reactants.mapIndexed { i, sp ->
             BalancedSpecies(sp.formula, intCoeffs[i], sp.molarMass, sp.elementCounts)
         }
-        val products = parsedProducts.mapIndexed { i, sp ->
-            BalancedSpecies(sp.formula, intCoeffs[parsedReactants.size + i], sp.molarMass, sp.elementCounts)
+        val products = parsed.products.mapIndexed { i, sp ->
+            BalancedSpecies(sp.formula, intCoeffs[parsed.reactants.size + i], sp.molarMass, sp.elementCounts)
         }
 
         val leftStr = reactants.joinToString(" + ") { formatTerm(it) }
@@ -183,6 +153,55 @@ object ReactionBalancer {
             products = products,
             formattedEquation = "$leftStr -> $rightStr",
         )
+    }
+
+    private fun parseEquationSides(rawEquation: String): Result<ParsedSides> {
+        val cleaned = ChemicalFormulaParser.normalizeSubscripts(rawEquation.trim())
+            .replace("→", "->")
+            .replace("=>", "->")
+            .replace("=", "->")
+        val sides = cleaned.split("->")
+        if (sides.size != 2) {
+            return Result.failure(IllegalArgumentException("Use '->' or '=' to separate reactants and products."))
+        }
+        val reactantTokens = splitSpecies(sides[0])
+        val productTokens = splitSpecies(sides[1])
+        if (reactantTokens.isEmpty() || productTokens.isEmpty()) {
+            return Result.failure(IllegalArgumentException("Provide at least one reactant and one product."))
+        }
+        val reactants = parseSpeciesList(reactantTokens, "Reactant")
+            .getOrElse { return Result.failure(it) }
+        val products = parseSpeciesList(productTokens, "Product")
+            .getOrElse { return Result.failure(it) }
+        return Result.success(ParsedSides(reactants, products))
+    }
+
+    private fun parseSpeciesList(
+        tokens: List<String>,
+        role: String,
+    ): Result<List<FormulaParseResult.Success>> {
+        val list = mutableListOf<FormulaParseResult.Success>()
+        for (token in tokens) {
+            when (val res = ChemicalFormulaParser.parse(stripLeadingCoefficient(token))) {
+                is FormulaParseResult.Success -> list += res
+                is FormulaParseResult.Error ->
+                    return Result.failure(IllegalArgumentException("$role '$token': ${res.message}"))
+            }
+        }
+        return Result.success(list)
+    }
+
+    private fun buildStoichMatrix(
+        elements: List<String>,
+        reactantCount: Int,
+        allSpecies: List<FormulaParseResult.Success>,
+    ): Array<Array<Rational>> = Array(elements.size) { r ->
+        val elem = elements[r]
+        Array(allSpecies.size) { c ->
+            val count = allSpecies[c].elementCounts[elem] ?: 0
+            val signed = if (c < reactantCount) count else -count
+            Rational.of(signed)
+        }
     }
 
     fun solveLimitingReagent(
@@ -238,49 +257,13 @@ object ReactionBalancer {
             null
         }
 
-        val steps = buildList {
-            add(
-                DimensionalStep(
-                    title = "1. Balanced Stoichiometry",
-                    equationLine = balanced.formattedEquation,
-                ),
-            )
-            reactantSummaries.forEach { r ->
-                add(
-                    DimensionalStep(
-                        title = "2. Moles of ${r.formula}",
-                        equationLine = "${fmt(r.inputMassG, 2)} g × (1 mol / ${fmt(r.molarMass, 3)} g) = " +
-                            "${fmt(r.inputMoles, 4)} mol ÷ ${r.coefficient} = ${fmt(r.reactionExtent, 4)} rxn mol",
-                    ),
-                )
-            }
-            val lim = reactantSummaries.first { it.isLimiting }
-            add(
-                DimensionalStep(
-                    title = "3. Limiting Reagent",
-                    equationLine = "${lim.formula} gives smallest extent (${fmt(lim.reactionExtent, 4)} mol)",
-                ),
-            )
-            add(
-                DimensionalStep(
-                    title = "4. Theoretical Yield (${primaryProduct.formula})",
-                    equationLine = "${fmt(lim.inputMoles, 4)} mol ${lim.formula} × " +
-                        "(${primaryProduct.coefficient} mol ${primaryProduct.formula} / " +
-                        "${lim.coefficient} mol ${lim.formula}) × " +
-                        "${fmt(primaryProduct.molarMass, 3)} g/mol = " +
-                        "${fmt(primaryProduct.theoreticalMassG, 3)} g",
-                ),
-            )
-            if (actualYieldG != null && percentYield != null) {
-                add(
-                    DimensionalStep(
-                        title = "5. Percent Yield",
-                        equationLine = "(${fmt(actualYieldG, 3)} g / ${fmt(primaryProduct.theoreticalMassG, 3)} g) × " +
-                            "100% = ${fmt(percentYield, 2)}%",
-                    ),
-                )
-            }
-        }
+        val steps = buildDimensionalSteps(
+            balanced = balanced,
+            reactantSummaries = reactantSummaries,
+            primaryProduct = primaryProduct,
+            actualYieldG = actualYieldG,
+            percentYield = percentYield,
+        )
 
         return LimitingReagentResult(
             balanced = balanced,
@@ -292,6 +275,51 @@ object ReactionBalancer {
             percentYield = percentYield,
             steps = steps,
         )
+    }
+
+    private fun buildDimensionalSteps(
+        balanced: BalanceResult.Success,
+        reactantSummaries: List<ReactantStoichSummary>,
+        primaryProduct: ProductStoichSummary,
+        actualYieldG: Double?,
+        percentYield: Double?,
+    ): List<DimensionalStep> = buildList {
+        add(DimensionalStep("1. Balanced Stoichiometry", balanced.formattedEquation))
+        reactantSummaries.forEach { r ->
+            add(
+                DimensionalStep(
+                    "2. Moles of ${r.formula}",
+                    "${fmt(r.inputMassG, 2)} g × (1 mol / ${fmt(r.molarMass, 3)} g) = " +
+                        "${fmt(r.inputMoles, 4)} mol ÷ ${r.coefficient} = ${fmt(r.reactionExtent, 4)} rxn mol",
+                ),
+            )
+        }
+        val lim = reactantSummaries.first { it.isLimiting }
+        add(
+            DimensionalStep(
+                "3. Limiting Reagent",
+                "${lim.formula} gives smallest extent (${fmt(lim.reactionExtent, 4)} mol)",
+            ),
+        )
+        add(
+            DimensionalStep(
+                "4. Theoretical Yield (${primaryProduct.formula})",
+                "${fmt(lim.inputMoles, 4)} mol ${lim.formula} × " +
+                    "(${primaryProduct.coefficient} mol ${primaryProduct.formula} / " +
+                    "${lim.coefficient} mol ${lim.formula}) × " +
+                    "${fmt(primaryProduct.molarMass, 3)} g/mol = " +
+                    "${fmt(primaryProduct.theoreticalMassG, 3)} g",
+            ),
+        )
+        if (actualYieldG != null && percentYield != null) {
+            add(
+                DimensionalStep(
+                    "5. Percent Yield",
+                    "(${fmt(actualYieldG, 3)} g / ${fmt(primaryProduct.theoreticalMassG, 3)} g) × " +
+                        "100% = ${fmt(percentYield, 2)}%",
+                ),
+            )
+        }
     }
 
     private fun splitSpecies(side: String): List<String> =
@@ -317,38 +345,36 @@ object ReactionBalancer {
     private fun rref(matrix: Array<Array<Rational>>, rows: Int, cols: Int): List<Int> {
         val pivots = mutableListOf<Int>()
         var r = 0
-        for (c in 0 until cols) {
-            if (r >= rows) break
-            var pivot = r
-            while (pivot < rows && matrix[pivot][c].isZero) {
-                pivot++
-            }
-            if (pivot == rows) continue
-            val temp = matrix[r]
-            matrix[r] = matrix[pivot]
-            matrix[pivot] = temp
+        var c = 0
+        while (r < rows && c < cols) {
+            val pivot = (r until rows).firstOrNull { !matrix[it][c].isZero }
+            if (pivot != null) {
+                val temp = matrix[r]
+                matrix[r] = matrix[pivot]
+                matrix[pivot] = temp
 
-            val pivotVal = matrix[r][c]
-            for (j in c until cols) {
-                matrix[r][j] = matrix[r][j] / pivotVal
-            }
-            for (i in 0 until rows) {
-                if (i != r && !matrix[i][c].isZero) {
-                    val factor = matrix[i][c]
-                    for (j in c until cols) {
-                        matrix[i][j] = matrix[i][j] - factor * matrix[r][j]
+                val pivotVal = matrix[r][c]
+                for (j in c until cols) {
+                    matrix[r][j] = matrix[r][j] / pivotVal
+                }
+                for (i in 0 until rows) {
+                    if (i != r && !matrix[i][c].isZero) {
+                        val factor = matrix[i][c]
+                        for (j in c until cols) {
+                            matrix[i][j] = matrix[i][j] - factor * matrix[r][j]
+                        }
                     }
                 }
+                pivots += c
+                r++
             }
-            pivots += c
-            r++
+            c++
         }
         return pivots
     }
 
     private fun normalizeToPositiveIntegers(vector: Array<Rational>): List<Int>? {
-        val nonZero = vector.filter { !it.isZero }
-        if (nonZero.size != vector.size) return null
+        if (vector.any { it.isZero }) return null
         val sign = if (vector.first().num < BigInteger.ZERO) -BigInteger.ONE else BigInteger.ONE
         val lcmDen = vector.fold(BigInteger.ONE) { acc, r ->
             val d = r.den.abs()
@@ -383,5 +409,5 @@ object ReactionBalancer {
     }
 
     private fun fmt(value: Double, decimals: Int): String =
-        java.lang.String.format(java.util.Locale.US, "%.${decimals}f", value)
+        String.format(Locale.US, "%.${decimals}f", value)
 }

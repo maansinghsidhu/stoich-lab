@@ -47,8 +47,7 @@ fun ProPaywallSheet(
     onSelectPlan: (Activity, ProPlan) -> Unit,
     onRestorePurchases: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val activity = context as? Activity
+    val activity = LocalContext.current as? Activity
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -59,79 +58,11 @@ fun ProPaywallSheet(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Science,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-                Text(
-                    text = stringResource(R.string.pro_sheet_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.testTag("tag_pro_sheet_title"),
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.pro_sheet_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            ProSheetHeader(isProActive = isProActive)
+            ProPlanList(
+                billingState = billingState,
+                onSelect = { plan -> if (activity != null) onSelectPlan(activity, plan) },
             )
-
-            if (isProActive) {
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.CheckCircle,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                        Text(
-                            text = stringResource(R.string.pro_active_badge),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                    }
-                }
-            }
-
-            PlanOptionCard(
-                title = stringResource(R.string.pro_plan_yearly),
-                price = billingState.displayPrices[ProPlan.YEARLY]
-                    ?: stringResource(R.string.pro_plan_yearly_price),
-                highlighted = true,
-                testTagName = "tag_buy_yearly",
-                onClick = { if (activity != null) onSelectPlan(activity, ProPlan.YEARLY) },
-            )
-            PlanOptionCard(
-                title = stringResource(R.string.pro_plan_monthly),
-                price = billingState.displayPrices[ProPlan.MONTHLY]
-                    ?: stringResource(R.string.pro_plan_monthly_price),
-                highlighted = false,
-                testTagName = "tag_buy_monthly",
-                onClick = { if (activity != null) onSelectPlan(activity, ProPlan.MONTHLY) },
-            )
-            PlanOptionCard(
-                title = stringResource(R.string.pro_plan_lifetime),
-                price = billingState.displayPrices[ProPlan.LIFETIME]
-                    ?: stringResource(R.string.pro_plan_lifetime_price),
-                highlighted = false,
-                testTagName = "tag_buy_lifetime",
-                onClick = { if (activity != null) onSelectPlan(activity, ProPlan.LIFETIME) },
-            )
-
             billingState.statusMessage?.let { msg ->
                 Text(
                     text = msg,
@@ -139,7 +70,6 @@ fun ProPaywallSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -164,6 +94,81 @@ fun ProPaywallSheet(
 }
 
 @Composable
+private fun ProSheetHeader(isProActive: Boolean) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Science,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            text = stringResource(R.string.pro_sheet_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.testTag("tag_pro_sheet_title"),
+        )
+    }
+    Text(
+        text = stringResource(R.string.pro_sheet_subtitle),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (isProActive) {
+        Card(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(
+                modifier = Modifier.padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.CheckCircle,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                Text(
+                    text = stringResource(R.string.pro_active_badge),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProPlanList(
+    billingState: BillingUiState,
+    onSelect: (ProPlan) -> Unit,
+) {
+    PlanOptionCard(
+        title = stringResource(R.string.pro_plan_yearly),
+        price = billingState.displayPrices[ProPlan.YEARLY] ?: stringResource(R.string.pro_plan_yearly_price),
+        highlighted = true,
+        testTagName = "tag_buy_yearly",
+        onClick = { onSelect(ProPlan.YEARLY) },
+    )
+    PlanOptionCard(
+        title = stringResource(R.string.pro_plan_monthly),
+        price = billingState.displayPrices[ProPlan.MONTHLY] ?: stringResource(R.string.pro_plan_monthly_price),
+        highlighted = false,
+        testTagName = "tag_buy_monthly",
+        onClick = { onSelect(ProPlan.MONTHLY) },
+    )
+    PlanOptionCard(
+        title = stringResource(R.string.pro_plan_lifetime),
+        price = billingState.displayPrices[ProPlan.LIFETIME] ?: stringResource(R.string.pro_plan_lifetime_price),
+        highlighted = false,
+        testTagName = "tag_buy_lifetime",
+        onClick = { onSelect(ProPlan.LIFETIME) },
+    )
+}
+
+@Composable
 private fun PlanOptionCard(
     title: String,
     price: String,
@@ -182,11 +187,7 @@ private fun PlanOptionCard(
         ),
         border = BorderStroke(
             width = if (highlighted) 1.5.dp else 1.dp,
-            color = if (highlighted) {
-                MaterialTheme.colorScheme.secondary
-            } else {
-                MaterialTheme.colorScheme.outlineVariant
-            },
+            color = if (highlighted) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outlineVariant,
         ),
     ) {
         Row(
@@ -197,21 +198,10 @@ private fun PlanOptionCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = price,
-                    style = TabularMetricMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                Text(price, style = TabularMetricMedium, color = MaterialTheme.colorScheme.primary)
             }
-            Button(
-                onClick = onClick,
-                modifier = Modifier.testTag(testTagName),
-            ) {
+            Button(onClick = onClick, modifier = Modifier.testTag(testTagName)) {
                 Text(stringResource(R.string.action_confirm))
             }
         }

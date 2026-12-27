@@ -50,6 +50,13 @@ enum class WorkbenchModule {
     WORKBOOKS,
 }
 
+enum class ExportFormat {
+    WORKBOOKS_CSV,
+    LIMITING_CSV,
+    BACKUP_JSON,
+    PRELAB_PDF,
+}
+
 data class StoichWorkbenchState(
     val formulaInput: String = "CuSO4·5H2O",
     val parseResult: FormulaParseResult = ChemicalFormulaParser.parse("CuSO4·5H2O"),
@@ -141,11 +148,7 @@ class StoichLabViewModel @JvmOverloads constructor(
                 actualYieldG = 36.5,
             )
         }
-        return StoichWorkbenchState(
-            balanceResult = balanced,
-            reactantMassInputs = masses,
-            limitingResult = lim,
-        )
+        return StoichWorkbenchState(balanceResult = balanced, reactantMassInputs = masses, limitingResult = lim)
     }
 
     fun handleShortcutAction(action: String?) {
@@ -178,72 +181,39 @@ class StoichLabViewModel @JvmOverloads constructor(
         }
     }
 
-    fun applyFormulaPreset(formula: String) {
-        setFormulaInput(formula)
-    }
-
-    fun setEquationInput(equation: String) {
-        _stoichState.update { it.copy(equationInput = equation) }
-    }
-
-    fun applyEquationPreset(equation: String, masses: Map<String, String>) {
+    fun updateEquationWorkbench(
+        equation: String = _stoichState.value.equationInput,
+        masses: Map<String, String> = _stoichState.value.reactantMassInputs,
+        actualYield: String = _stoichState.value.actualYieldInput,
+        rebalance: Boolean = false,
+    ) {
         _stoichState.update {
-            it.copy(
-                equationInput = equation,
-                reactantMassInputs = masses,
-                actualYieldInput = "",
-            )
+            it.copy(equationInput = equation, reactantMassInputs = masses, actualYieldInput = actualYield)
         }
-        balanceAndSolve()
-    }
-
-    fun updateReactantMass(formula: String, massText: String) {
-        _stoichState.update { prev ->
-            val updated = prev.reactantMassInputs.toMutableMap()
-            updated[formula] = massText
-            prev.copy(reactantMassInputs = updated)
-        }
-        recomputeLimitingOnly()
-    }
-
-    fun setActualYieldInput(text: String) {
-        _stoichState.update { it.copy(actualYieldInput = text) }
-        recomputeLimitingOnly()
-    }
-
-    fun balanceAndSolve() {
-        val current = _stoichState.value
-        val balanced = ReactionBalancer.balance(current.equationInput)
-        if (balanced is BalanceResult.Success) {
-            val nextMasses = balanced.reactants.associate { sp ->
-                sp.formula to (current.reactantMassInputs[sp.formula] ?: "10.0")
-            }
-            val numericMasses = nextMasses.mapValues { it.value.toDoubleOrNull() ?: 0.0 }
-            val actual = current.actualYieldInput.toDoubleOrNull()
-            val lim = ReactionBalancer.solveLimitingReagent(balanced, numericMasses, actualYieldG = actual)
-            _stoichState.update {
-                it.copy(
-                    balanceResult = balanced,
-                    reactantMassInputs = nextMasses,
-                    limitingResult = lim,
+        if (rebalance) {
+            val balanced = ReactionBalancer.balance(equation)
+            if (balanced is BalanceResult.Success) {
+                val nextMasses = balanced.reactants.associate { sp -> sp.formula to (masses[sp.formula] ?: "10.0") }
+                val lim = ReactionBalancer.solveLimitingReagent(
+                    balanced = balanced,
+                    reactantMassesG = nextMasses.mapValues { it.value.toDoubleOrNull() ?: 0.0 },
+                    actualYieldG = actualYield.toDoubleOrNull(),
                 )
+                _stoichState.update {
+                    it.copy(balanceResult = balanced, reactantMassInputs = nextMasses, limitingResult = lim)
+                }
+            } else {
+                _stoichState.update { it.copy(balanceResult = balanced, limitingResult = null) }
             }
         } else {
-            _stoichState.update {
-                it.copy(balanceResult = balanced, limitingResult = null)
-            }
+            val balanced = _stoichState.value.balanceResult as? BalanceResult.Success ?: return
+            val lim = ReactionBalancer.solveLimitingReagent(
+                balanced = balanced,
+                reactantMassesG = masses.mapValues { it.value.toDoubleOrNull() ?: 0.0 },
+                actualYieldG = actualYield.toDoubleOrNull(),
+            )
+            _stoichState.update { it.copy(limitingResult = lim) }
         }
-    }
-
-    private fun recomputeLimitingOnly() {
-        val current = _stoichState.value
-        val balanced = current.balanceResult as? BalanceResult.Success ?: return
-        val numericMasses = balanced.reactants.associate { sp ->
-            sp.formula to (current.reactantMassInputs[sp.formula]?.toDoubleOrNull() ?: 0.0)
-        }
-        val actual = current.actualYieldInput.toDoubleOrNull()
-        val lim = ReactionBalancer.solveLimitingReagent(balanced, numericMasses, actualYieldG = actual)
-        _stoichState.update { it.copy(limitingResult = lim) }
     }
 
     fun saveCurrentStoichWorkbook() {
@@ -283,63 +253,43 @@ class StoichLabViewModel @JvmOverloads constructor(
 
     fun applyAiExtraction() {
         val ext = _stoichState.value.aiExtraction ?: return
-        if (ext.formula.isNotBlank()) {
-            setFormulaInput(ext.formula)
-        }
+        if (ext.formula.isNotBlank()) setFormulaInput(ext.formula)
         if (ext.equation.isNotBlank()) {
-            val stringMasses = ext.reactantMasses.mapValues { it.value.toString() }
-            applyEquationPreset(ext.equation, stringMasses)
+            updateEquationWorkbench(
+                equation = ext.equation,
+                masses = ext.reactantMasses.mapValues { it.value.toString() },
+                actualYield = ext.actualYieldG?.toString().orEmpty(),
+                rebalance = true,
+            )
         }
         _statusBanner.value = "Applied extracted data to Stoich Workbench"
     }
 
-    fun selectTitrationSystem(system: TitrationSystem) {
-        _titrationState.update {
-            it.copy(
-                system = system,
-                pkaInput = system.defaultPka1.toString(),
-            )
-        }
-        recomputeTitration()
-    }
-
-    fun updateTitrationInputs(
+    fun updateTitration(
+        system: TitrationSystem = _titrationState.value.system,
         analyteMolarity: String = _titrationState.value.analyteMolarityInput,
         analyteVolume: String = _titrationState.value.analyteVolumeInput,
         titrantMolarity: String = _titrationState.value.titrantMolarityInput,
         pka: String = _titrationState.value.pkaInput,
         diproticOverlay: Boolean = _titrationState.value.includeDiproticOverlay,
     ) {
+        val curve = TitrationEngine.computeCurve(
+            system = system,
+            analyteMolarity = analyteMolarity.toDoubleOrNull() ?: 0.10,
+            analyteVolumeMl = analyteVolume.toDoubleOrNull() ?: 25.0,
+            titrantMolarity = titrantMolarity.toDoubleOrNull() ?: 0.10,
+            pka = pka.toDoubleOrNull() ?: system.defaultPka1,
+            pka2 = system.defaultPka2 ?: 4.27,
+            includeDiproticOverlay = diproticOverlay && preferences.value.isProActive,
+        )
         _titrationState.update {
             it.copy(
+                system = system,
                 analyteMolarityInput = analyteMolarity,
                 analyteVolumeInput = analyteVolume,
                 titrantMolarityInput = titrantMolarity,
                 pkaInput = pka,
                 includeDiproticOverlay = diproticOverlay,
-            )
-        }
-        recomputeTitration()
-    }
-
-    private fun recomputeTitration() {
-        val st = _titrationState.value
-        val ma = st.analyteMolarityInput.toDoubleOrNull() ?: 0.10
-        val va = st.analyteVolumeInput.toDoubleOrNull() ?: 25.0
-        val mb = st.titrantMolarityInput.toDoubleOrNull() ?: 0.10
-        val pka = st.pkaInput.toDoubleOrNull() ?: st.system.defaultPka1
-        val proActive = preferences.value.isProActive
-        val curve = TitrationEngine.computeCurve(
-            system = st.system,
-            analyteMolarity = ma,
-            analyteVolumeMl = va,
-            titrantMolarity = mb,
-            pka = pka,
-            pka2 = st.system.defaultPka2 ?: 4.27,
-            includeDiproticOverlay = st.includeDiproticOverlay && proActive,
-        )
-        _titrationState.update {
-            it.copy(
                 curve = curve,
                 scrubVolumeMl = curve.equivalenceVolumeMl.coerceIn(0.0, curve.maxVolumeMl),
             )
@@ -378,20 +328,15 @@ class StoichLabViewModel @JvmOverloads constructor(
         }
     }
 
-    fun updateOrbitalSearch(query: String) {
+    fun updateOrbitalFilter(
+        query: String = _orbitalState.value.searchQuery,
+        category: ElementCategory? = _orbitalState.value.selectedCategory,
+    ) {
         _orbitalState.update { st ->
             st.copy(
                 searchQuery = query,
-                filteredElements = PeriodicTableData.search(query, st.selectedCategory),
-            )
-        }
-    }
-
-    fun selectElementCategory(category: ElementCategory?) {
-        _orbitalState.update { st ->
-            st.copy(
                 selectedCategory = category,
-                filteredElements = PeriodicTableData.search(st.searchQuery, category),
+                filteredElements = PeriodicTableData.search(query, category),
             )
         }
     }
@@ -400,95 +345,88 @@ class StoichLabViewModel @JvmOverloads constructor(
         _orbitalState.update { it.copy(selectedElement = element) }
     }
 
-    fun deleteWorkbook(id: String) {
-        viewModelScope.launch { dao.deleteWorkbook(id) }
+    fun deleteRecord(id: String, isTitration: Boolean) {
+        viewModelScope.launch {
+            if (isTitration) dao.deleteTitration(id) else dao.deleteWorkbook(id)
+        }
     }
 
-    fun deleteTitration(id: String) {
-        viewModelScope.launch { dao.deleteTitration(id) }
-    }
-
-    fun buildWorkbooksCsvFile(): File {
-        val csv = WorksheetExporter.buildWorkbooksCsv(workbooks.value, savedTitrations.value)
-        return WorksheetExporter.writeTextShareFile(getApplication(), "stoichlab_workbooks.csv", csv)
-    }
-
-    fun buildLimitingCsvFile(): File? {
-        val lim = _stoichState.value.limitingResult ?: return null
-        val csv = WorksheetExporter.buildLimitingWorksheetCsv(lim)
-        return WorksheetExporter.writeTextShareFile(getApplication(), "stoichlab_limiting_worksheet.csv", csv)
-    }
-
-    fun buildBackupJsonFile(): File {
-        val json = WorksheetExporter.buildBackupJson(workbooks.value, savedTitrations.value)
-        return WorksheetExporter.writeTextShareFile(getApplication(), "stoichlab_backup.json", json)
-    }
-
-    fun buildPdfReportFile(): File {
-        return WorksheetExporter.generatePreLabPdfReport(getApplication(), workbooks.value, savedTitrations.value)
+    fun buildExportFile(format: ExportFormat): File? = when (format) {
+        ExportFormat.WORKBOOKS_CSV -> WorksheetExporter.writeTextShareFile(
+            getApplication(),
+            "stoichlab_workbooks.csv",
+            WorksheetExporter.buildWorkbooksCsv(workbooks.value, savedTitrations.value),
+        )
+        ExportFormat.LIMITING_CSV -> _stoichState.value.limitingResult?.let { lim ->
+            WorksheetExporter.writeTextShareFile(
+                getApplication(),
+                "stoichlab_limiting_worksheet.csv",
+                WorksheetExporter.buildLimitingWorksheetCsv(lim),
+            )
+        }
+        ExportFormat.BACKUP_JSON -> WorksheetExporter.writeTextShareFile(
+            getApplication(),
+            "stoichlab_backup.json",
+            WorksheetExporter.buildBackupJson(workbooks.value, savedTitrations.value),
+        )
+        ExportFormat.PRELAB_PDF -> WorksheetExporter.generatePreLabPdfReport(
+            getApplication(),
+            workbooks.value,
+            savedTitrations.value,
+        )
     }
 
     fun importBackupJson(rawText: String): Boolean {
         val payload = WorksheetExporter.parseBackupJson(rawText) ?: return false
         viewModelScope.launch {
-            if (payload.workbooks.isNotEmpty()) {
-                dao.upsertWorkbooks(payload.workbooks)
-            }
-            if (payload.titrations.isNotEmpty()) {
-                dao.upsertTitrations(payload.titrations)
-            }
+            if (payload.workbooks.isNotEmpty()) dao.upsertWorkbooks(payload.workbooks)
+            if (payload.titrations.isNotEmpty()) dao.upsertTitrations(payload.titrations)
             _statusBanner.value = "Imported ${payload.workbooks.size + payload.titrations.size} records"
         }
         return true
     }
 
-    fun openProSheet() {
-        _showProSheet.value = true
+    fun setProSheetVisible(visible: Boolean) {
+        _showProSheet.value = visible
     }
 
-    fun closeProSheet() {
-        _showProSheet.value = false
-    }
-
-    fun launchPurchase(activity: Activity, plan: ProPlan) {
-        billingManager.launchPurchase(activity, plan)
-    }
-
-    fun restorePurchases() {
-        billingManager.refreshAll()
-        _statusBanner.value = "Purchases refreshed"
-    }
-
-    fun setThemeMode(mode: ThemeMode) {
-        viewModelScope.launch { preferencesRepository.setThemeMode(mode) }
-    }
-
-    fun setDynamicColor(enabled: Boolean) {
-        viewModelScope.launch { preferencesRepository.setDynamicColor(enabled) }
-    }
-
-    fun setDebugProPreview(enabled: Boolean) {
-        viewModelScope.launch { preferencesRepository.setDebugProPreview(enabled) }
-    }
-
-    fun signInWithGoogle(activity: Activity) {
-        viewModelScope.launch {
-            val res = cloudSyncRepository.signInWithGoogle(activity)
-            res.onSuccess { label -> _statusBanner.value = "Signed in: $label" }
-                .onFailure { err -> _statusBanner.value = err.message ?: "Sign-in unavailable" }
+    fun handleBillingAction(activity: Activity?, plan: ProPlan?, restore: Boolean = false) {
+        if (restore) {
+            billingManager.refreshAll()
+            _statusBanner.value = "Purchases refreshed"
+        } else if (activity != null && plan != null) {
+            billingManager.launchPurchase(activity, plan)
         }
     }
 
-    fun signOut() {
-        cloudSyncRepository.signOut()
-        _statusBanner.value = "Signed out"
+    fun updatePreference(
+        themeMode: ThemeMode? = null,
+        dynamicColor: Boolean? = null,
+        debugPro: Boolean? = null,
+    ) {
+        viewModelScope.launch {
+            themeMode?.let { preferencesRepository.setThemeMode(it) }
+            dynamicColor?.let { preferencesRepository.setDynamicColor(it) }
+            debugPro?.let { preferencesRepository.setDebugProPreview(it) }
+        }
     }
 
-    fun syncNow() {
-        viewModelScope.launch {
-            val res = cloudSyncRepository.syncRecords()
-            res.onSuccess { count -> _statusBanner.value = "Synced $count records" }
-                .onFailure { err -> _statusBanner.value = err.message ?: "Sync failed" }
+    fun handleSyncAction(activity: Activity? = null, signOut: Boolean = false, syncNow: Boolean = false) {
+        when {
+            signOut -> {
+                cloudSyncRepository.signOut()
+                _statusBanner.value = "Signed out"
+            }
+            syncNow -> viewModelScope.launch {
+                cloudSyncRepository.syncRecords()
+                    .onSuccess { count -> _statusBanner.value = "Synced $count records" }
+                    .onFailure { err -> _statusBanner.value = err.message ?: "Sync failed" }
+            }
+            activity != null -> viewModelScope.launch {
+                cloudSyncRepository.signInWithGoogle(activity)
+                    .onSuccess { label -> _statusBanner.value = "Signed in: $label" }
+                    .onFailure { err -> _statusBanner.value = err.message ?: "Sign-in unavailable" }
+            }
         }
     }
 

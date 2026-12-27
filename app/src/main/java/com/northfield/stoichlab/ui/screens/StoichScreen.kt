@@ -48,32 +48,37 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.northfield.stoichlab.R
+import com.northfield.stoichlab.data.ai.StoichAiExtraction
 import com.northfield.stoichlab.domain.BalanceResult
+import com.northfield.stoichlab.domain.ElementMassFraction
 import com.northfield.stoichlab.domain.FormulaParseResult
+import com.northfield.stoichlab.domain.LimitingReagentResult
 import com.northfield.stoichlab.ui.StoichWorkbenchState
 import com.northfield.stoichlab.ui.theme.TabularMetricLarge
 import com.northfield.stoichlab.ui.theme.TabularMetricMedium
 import com.northfield.stoichlab.ui.theme.TabularMonoBody
 import java.util.Locale
 
-@OptIn(ExperimentalLayoutApi::class)
+data class StoichCallbacks(
+    val onFormulaChange: (String) -> Unit,
+    val onEquationChange: (String) -> Unit,
+    val onApplyEquationPreset: (String, Map<String, String>) -> Unit,
+    val onBalanceClick: () -> Unit,
+    val onReactantMassChange: (String, String) -> Unit,
+    val onActualYieldChange: (String) -> Unit,
+    val onSaveWorkbook: () -> Unit,
+    val onShareLimitingCsv: () -> Unit,
+    val onAiNotesChange: (String) -> Unit,
+    val onRunAi: (Bitmap?) -> Unit,
+    val onApplyAi: () -> Unit,
+    val onOpenProSheet: () -> Unit,
+)
+
 @Composable
 fun StoichScreen(
     state: StoichWorkbenchState,
     isProActive: Boolean,
-    onFormulaChange: (String) -> Unit,
-    onApplyFormulaPreset: (String) -> Unit,
-    onEquationChange: (String) -> Unit,
-    onApplyEquationPreset: (String, Map<String, String>) -> Unit,
-    onBalanceClick: () -> Unit,
-    onReactantMassChange: (String, String) -> Unit,
-    onActualYieldChange: (String) -> Unit,
-    onSaveWorkbook: () -> Unit,
-    onShareLimitingCsv: () -> Unit,
-    onAiNotesChange: (String) -> Unit,
-    onRunAi: (Bitmap?) -> Unit,
-    onApplyAi: () -> Unit,
-    onOpenProSheet: () -> Unit,
+    callbacks: StoichCallbacks,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -90,7 +95,7 @@ fun StoichScreen(
                     MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
                 }
             }.getOrNull()
-            onRunAi(bitmap)
+            callbacks.onRunAi(bitmap)
         }
     }
 
@@ -103,37 +108,19 @@ fun StoichScreen(
     ) {
         MolarMassCard(
             state = state,
-            onFormulaChange = onFormulaChange,
-            onApplyFormulaPreset = onApplyFormulaPreset,
-            onSaveWorkbook = onSaveWorkbook,
+            onFormulaChange = callbacks.onFormulaChange,
+            onSaveWorkbook = callbacks.onSaveWorkbook,
         )
-
-        ReactionBalancerCard(
-            state = state,
-            onEquationChange = onEquationChange,
-            onApplyEquationPreset = onApplyEquationPreset,
-            onBalanceClick = onBalanceClick,
-            onReactantMassChange = onReactantMassChange,
-            onActualYieldChange = onActualYieldChange,
-            onShareLimitingCsv = onShareLimitingCsv,
-        )
-
+        ReactionBalancerCard(state = state, callbacks = callbacks)
         AiStoichCard(
             state = state,
             isProActive = isProActive,
-            onAiNotesChange = onAiNotesChange,
-            onPickPhoto = {
-                if (!isProActive) {
-                    onOpenProSheet()
-                } else {
-                    photoPickerLauncher.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                    )
-                }
+            callbacks = callbacks,
+            onLaunchPicker = {
+                photoPickerLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                )
             },
-            onAnalyzeNotes = { onRunAi(null) },
-            onApplyAi = onApplyAi,
-            onOpenProSheet = onOpenProSheet,
         )
     }
 }
@@ -143,7 +130,6 @@ fun StoichScreen(
 private fun MolarMassCard(
     state: StoichWorkbenchState,
     onFormulaChange: (String) -> Unit,
-    onApplyFormulaPreset: (String) -> Unit,
     onSaveWorkbook: () -> Unit,
 ) {
     Card(
@@ -151,26 +137,16 @@ private fun MolarMassCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.stoich_molar_card_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
-
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.stoich_molar_card_title), style = MaterialTheme.typography.titleMedium)
             OutlinedTextField(
                 value = state.formulaInput,
                 onValueChange = onFormulaChange,
                 label = { Text(stringResource(R.string.stoich_molar_input_label)) },
                 singleLine = true,
                 textStyle = TabularMonoBody,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("tag_formula_input"),
+                modifier = Modifier.fillMaxWidth().testTag("tag_formula_input"),
             )
-
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -178,78 +154,16 @@ private fun MolarMassCard(
                 listOf("CuSO4·5H2O", "Ca3(PO4)2", "C6H12O6", "KMnO4").forEach { preset ->
                     FilterChip(
                         selected = state.formulaInput == preset,
-                        onClick = { onApplyFormulaPreset(preset) },
+                        onClick = { onFormulaChange(preset) },
                         label = { Text(preset, style = TabularMonoBody) },
                         modifier = Modifier.testTag("tag_preset_$preset"),
                     )
                 }
             }
-
             when (val res = state.parseResult) {
                 is FormulaParseResult.Success -> {
-                    Surface(
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.stoich_molar_mass_unit, res.molarMass),
-                                style = TabularMetricLarge,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.testTag("tag_molar_mass_value"),
-                            )
-                            OutlinedButton(
-                                onClick = onSaveWorkbook,
-                                modifier = Modifier.testTag("tag_save_workbook_btn"),
-                            ) {
-                                Icon(Icons.Filled.BookmarkAdd, contentDescription = null)
-                                Text(
-                                    text = stringResource(R.string.stoich_molar_save_btn),
-                                    modifier = Modifier.padding(start = 6.dp),
-                                )
-                            }
-                        }
-                    }
-
-                    Text(
-                        text = stringResource(R.string.stoich_element_breakdown),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    res.breakdown.forEach { el ->
-                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    text = "${el.symbol} × ${el.count} (${el.name})",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                                Text(
-                                    text = String.format(
-                                        Locale.US,
-                                        "%.2f g (%.1f%%)",
-                                        el.subtotalMass,
-                                        el.percentByMass,
-                                    ),
-                                    style = TabularMonoBody,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                            LinearProgressIndicator(
-                                progress = { (el.percentByMass / 100.0).toFloat().coerceIn(0f, 1f) },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
-                    }
+                    MolarMassResultBanner(res.molarMass, onSaveWorkbook)
+                    ElementBreakdownList(res.breakdown)
                 }
                 is FormulaParseResult.Error -> {
                     Text(
@@ -267,58 +181,91 @@ private fun MolarMassCard(
     }
 }
 
+@Composable
+private fun MolarMassResultBanner(molarMass: Double, onSaveWorkbook: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.primaryContainer,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.stoich_molar_mass_unit, molarMass),
+                style = TabularMetricLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.testTag("tag_molar_mass_value"),
+            )
+            OutlinedButton(onClick = onSaveWorkbook, modifier = Modifier.testTag("tag_save_workbook_btn")) {
+                Icon(Icons.Filled.BookmarkAdd, contentDescription = null)
+                Text(stringResource(R.string.stoich_molar_save_btn), modifier = Modifier.padding(start = 6.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ElementBreakdownList(breakdown: List<ElementMassFraction>) {
+    Text(
+        text = stringResource(R.string.stoich_element_breakdown),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    breakdown.forEach { el ->
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("${el.symbol} × ${el.count} (${el.name})", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    text = String.format(Locale.US, "%.2f g (%.1f%%)", el.subtotalMass, el.percentByMass),
+                    style = TabularMonoBody,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            LinearProgressIndicator(
+                progress = { (el.percentByMass / 100.0).toFloat().coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ReactionBalancerCard(
     state: StoichWorkbenchState,
-    onEquationChange: (String) -> Unit,
-    onApplyEquationPreset: (String, Map<String, String>) -> Unit,
-    onBalanceClick: () -> Unit,
-    onReactantMassChange: (String, String) -> Unit,
-    onActualYieldChange: (String) -> Unit,
-    onShareLimitingCsv: () -> Unit,
+    callbacks: StoichCallbacks,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.stoich_balancer_card_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
-
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.stoich_balancer_card_title), style = MaterialTheme.typography.titleMedium)
             OutlinedTextField(
                 value = state.equationInput,
-                onValueChange = onEquationChange,
+                onValueChange = callbacks.onEquationChange,
                 label = { Text(stringResource(R.string.stoich_equation_label)) },
                 singleLine = true,
                 textStyle = TabularMonoBody,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("tag_equation_input"),
+                modifier = Modifier.fillMaxWidth().testTag("tag_equation_input"),
             )
-
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 AssistChip(
                     onClick = {
-                        onApplyEquationPreset(
-                            "Fe + O2 -> Fe2O3",
-                            mapOf("Fe" to "28.0", "O2" to "16.0"),
-                        )
+                        callbacks.onApplyEquationPreset("Fe + O2 -> Fe2O3", mapOf("Fe" to "28.0", "O2" to "16.0"))
                     },
                     label = { Text("Fe + O2 -> Fe2O3", style = TabularMonoBody) },
                 )
                 AssistChip(
                     onClick = {
-                        onApplyEquationPreset(
+                        callbacks.onApplyEquationPreset(
                             "C3H8 + O2 -> CO2 + H2O",
                             mapOf("C3H8" to "22.0", "O2" to "64.0"),
                         )
@@ -327,7 +274,7 @@ private fun ReactionBalancerCard(
                 )
                 AssistChip(
                     onClick = {
-                        onApplyEquationPreset(
+                        callbacks.onApplyEquationPreset(
                             "Al + HCl -> AlCl3 + H2",
                             mapOf("Al" to "13.5", "HCl" to "36.5"),
                         )
@@ -335,150 +282,132 @@ private fun ReactionBalancerCard(
                     label = { Text("Al + HCl", style = TabularMonoBody) },
                 )
             }
-
             Button(
-                onClick = onBalanceClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("tag_balance_btn"),
+                onClick = callbacks.onBalanceClick,
+                modifier = Modifier.fillMaxWidth().testTag("tag_balance_btn"),
             ) {
                 Icon(Icons.Filled.Calculate, contentDescription = null)
-                Text(
-                    text = stringResource(R.string.stoich_balance_btn),
-                    modifier = Modifier.padding(start = 8.dp),
-                )
+                Text(stringResource(R.string.stoich_balance_btn), modifier = Modifier.padding(start = 8.dp))
             }
+            BalancedReactionBody(state = state, callbacks = callbacks)
+        }
+    }
+}
 
-            when (val bal = state.balanceResult) {
-                is BalanceResult.Error -> {
+@Composable
+private fun BalancedReactionBody(
+    state: StoichWorkbenchState,
+    callbacks: StoichCallbacks,
+) {
+    when (val bal = state.balanceResult) {
+        is BalanceResult.Error -> Text(
+            text = bal.message,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+        )
+        is BalanceResult.Success -> {
+            Surface(
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
                     Text(
-                        text = bal.message,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
+                        text = stringResource(R.string.stoich_balanced_header),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                    Text(
+                        text = bal.formattedEquation,
+                        style = TabularMetricMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.testTag("tag_balanced_equation"),
                     )
                 }
-                is BalanceResult.Success -> {
-                    Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(
-                                text = stringResource(R.string.stoich_balanced_header),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            )
-                            Text(
-                                text = bal.formattedEquation,
-                                style = TabularMetricMedium,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.testTag("tag_balanced_equation"),
-                            )
-                        }
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        bal.reactants.forEach { sp ->
-                            OutlinedTextField(
-                                value = state.reactantMassInputs[sp.formula] ?: "10.0",
-                                onValueChange = { onReactantMassChange(sp.formula, it) },
-                                label = { Text("${sp.formula} ${stringResource(R.string.stoich_reactant_mass_label)}") },
-                                singleLine = true,
-                                textStyle = TabularMonoBody,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("tag_mass_${sp.formula}"),
-                            )
-                        }
-                    }
-
-                    val primaryProd = bal.products.firstOrNull()
-                    if (primaryProd != null) {
-                        OutlinedTextField(
-                            value = state.actualYieldInput,
-                            onValueChange = onActualYieldChange,
-                            label = { Text(stringResource(R.string.stoich_actual_yield_label, primaryProd.formula)) },
-                            singleLine = true,
-                            textStyle = TabularMonoBody,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("tag_actual_yield_input"),
-                        )
-                    }
-
-                    state.limitingResult?.let { lim ->
-                        Surface(
-                            color = MaterialTheme.colorScheme.surfaceContainer,
-                            shape = MaterialTheme.shapes.medium,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                Text(
-                                    text = stringResource(
-                                        R.string.stoich_limiting_badge,
-                                        lim.limitingReactants.joinToString(", "),
-                                    ),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.testTag("tag_limiting_badge"),
-                                )
-                                Text(
-                                    text = stringResource(
-                                        R.string.stoich_theoretical_yield,
-                                        lim.primaryProduct.theoreticalMassG,
-                                        lim.primaryProduct.theoreticalMoles,
-                                    ),
-                                    style = TabularMonoBody,
-                                    modifier = Modifier.testTag("tag_theoretical_yield"),
-                                )
-                                lim.percentYield?.let { pct ->
-                                    Text(
-                                        text = stringResource(R.string.stoich_percent_yield, pct),
-                                        style = TabularMonoBody,
-                                        color = MaterialTheme.colorScheme.secondary,
-                                        modifier = Modifier.testTag("tag_percent_yield"),
-                                    )
-                                }
-                                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                                Text(
-                                    text = stringResource(R.string.stoich_dimensional_steps),
-                                    style = MaterialTheme.typography.labelLarge,
-                                )
-                                lim.steps.forEach { step ->
-                                    Text(
-                                        text = "${step.title}: ${step.equationLine}",
-                                        style = TabularMonoBody,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
-
-                        OutlinedButton(
-                            onClick = onShareLimitingCsv,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("tag_share_stoich_csv_btn"),
-                        ) {
-                            Icon(Icons.Filled.Share, contentDescription = null)
-                            Text(
-                                text = stringResource(R.string.stoich_share_csv_btn),
-                                modifier = Modifier.padding(start = 8.dp),
-                            )
-                        }
-                    }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val massSuffix = stringResource(R.string.stoich_reactant_mass_label)
+                bal.reactants.forEach { sp ->
+                    OutlinedTextField(
+                        value = state.reactantMassInputs[sp.formula] ?: "10.0",
+                        onValueChange = { callbacks.onReactantMassChange(sp.formula, it) },
+                        label = { Text("${sp.formula} $massSuffix") },
+                        singleLine = true,
+                        textStyle = TabularMonoBody,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.weight(1f).testTag("tag_mass_${sp.formula}"),
+                    )
                 }
             }
+            bal.products.firstOrNull()?.let { primaryProd ->
+                OutlinedTextField(
+                    value = state.actualYieldInput,
+                    onValueChange = callbacks.onActualYieldChange,
+                    label = { Text(stringResource(R.string.stoich_actual_yield_label, primaryProd.formula)) },
+                    singleLine = true,
+                    textStyle = TabularMonoBody,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.fillMaxWidth().testTag("tag_actual_yield_input"),
+                )
+            }
+            state.limitingResult?.let { lim ->
+                LimitingSummaryBox(lim = lim, onShareLimitingCsv = callbacks.onShareLimitingCsv)
+            }
         }
+    }
+}
+
+@Composable
+private fun LimitingSummaryBox(
+    lim: LimitingReagentResult,
+    onShareLimitingCsv: () -> Unit,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = stringResource(R.string.stoich_limiting_badge, lim.limitingReactants.joinToString(", ")),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag("tag_limiting_badge"),
+            )
+            Text(
+                text = stringResource(
+                    R.string.stoich_theoretical_yield,
+                    lim.primaryProduct.theoreticalMassG,
+                    lim.primaryProduct.theoreticalMoles,
+                ),
+                style = TabularMonoBody,
+                modifier = Modifier.testTag("tag_theoretical_yield"),
+            )
+            lim.percentYield?.let { pct ->
+                Text(
+                    text = stringResource(R.string.stoich_percent_yield, pct),
+                    style = TabularMonoBody,
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.testTag("tag_percent_yield"),
+                )
+            }
+            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+            Text(stringResource(R.string.stoich_dimensional_steps), style = MaterialTheme.typography.labelLarge)
+            lim.steps.forEach { step ->
+                Text(
+                    text = "${step.title}: ${step.equationLine}",
+                    style = TabularMonoBody,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+    OutlinedButton(
+        onClick = onShareLimitingCsv,
+        modifier = Modifier.fillMaxWidth().testTag("tag_share_stoich_csv_btn"),
+    ) {
+        Icon(Icons.Filled.Share, contentDescription = null)
+        Text(stringResource(R.string.stoich_share_csv_btn), modifier = Modifier.padding(start = 8.dp))
     }
 }
 
@@ -486,21 +415,15 @@ private fun ReactionBalancerCard(
 private fun AiStoichCard(
     state: StoichWorkbenchState,
     isProActive: Boolean,
-    onAiNotesChange: (String) -> Unit,
-    onPickPhoto: () -> Unit,
-    onAnalyzeNotes: () -> Unit,
-    onApplyAi: () -> Unit,
-    onOpenProSheet: () -> Unit,
+    callbacks: StoichCallbacks,
+    onLaunchPicker: () -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -511,105 +434,69 @@ private fun AiStoichCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.weight(1f),
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.AutoAwesome,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.secondary,
-                    )
-                    Text(
-                        text = stringResource(R.string.stoich_ai_card_title),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
+                    Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+                    Text(stringResource(R.string.stoich_ai_card_title), style = MaterialTheme.typography.titleMedium)
                 }
                 AssistChip(
-                    onClick = onOpenProSheet,
+                    onClick = callbacks.onOpenProSheet,
                     label = { Text(stringResource(R.string.stoich_ai_pro_badge)) },
                 )
             }
-
             Text(
                 text = stringResource(R.string.stoich_ai_card_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-
             OutlinedTextField(
                 value = state.aiNotesInput,
-                onValueChange = onAiNotesChange,
+                onValueChange = callbacks.onAiNotesChange,
                 label = { Text(stringResource(R.string.stoich_ai_notes_label)) },
                 minLines = 2,
                 maxLines = 4,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("tag_ai_notes_input"),
+                modifier = Modifier.fillMaxWidth().testTag("tag_ai_notes_input"),
             )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
-                    onClick = onPickPhoto,
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("tag_ai_pick_photo_btn"),
+                    onClick = { if (isProActive) onLaunchPicker() else callbacks.onOpenProSheet() },
+                    modifier = Modifier.weight(1f).testTag("tag_ai_pick_photo_btn"),
                 ) {
                     Icon(Icons.Filled.PhotoLibrary, contentDescription = null)
-                    Text(
-                        text = stringResource(R.string.stoich_ai_pick_photo),
-                        modifier = Modifier.padding(start = 6.dp),
-                    )
+                    Text(stringResource(R.string.stoich_ai_pick_photo), modifier = Modifier.padding(start = 6.dp))
                 }
                 Button(
-                    onClick = { if (isProActive) onAnalyzeNotes() else onOpenProSheet() },
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("tag_ai_analyze_btn"),
+                    onClick = { if (isProActive) callbacks.onRunAi(null) else callbacks.onOpenProSheet() },
+                    modifier = Modifier.weight(1f).testTag("tag_ai_analyze_btn"),
                 ) {
                     Text(stringResource(R.string.stoich_ai_analyze_text))
                 }
             }
-
             if (state.aiLoading) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     CircularProgressIndicator()
-                    Text(
-                        text = stringResource(R.string.stoich_ai_loading),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                    Text(stringResource(R.string.stoich_ai_loading), style = MaterialTheme.typography.bodySmall)
                 }
             }
+            state.aiExtraction?.let { ext -> AiExtractionBox(ext = ext, onApply = callbacks.onApplyAi) }
+        }
+    }
+}
 
-            state.aiExtraction?.let { ext ->
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = MaterialTheme.shapes.medium,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Text(text = ext.source, style = MaterialTheme.typography.labelSmall)
-                        if (ext.equation.isNotBlank()) {
-                            Text(text = ext.equation, style = TabularMonoBody)
-                        }
-                        if (ext.errorAnalysis.isNotBlank()) {
-                            Text(text = ext.errorAnalysis, style = MaterialTheme.typography.bodySmall)
-                        }
-                        Button(
-                            onClick = onApplyAi,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("tag_ai_apply_btn"),
-                        ) {
-                            Text(stringResource(R.string.stoich_ai_apply_btn))
-                        }
-                    }
-                }
+@Composable
+private fun AiExtractionBox(ext: StoichAiExtraction, onApply: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(text = ext.source, style = MaterialTheme.typography.labelSmall)
+            if (ext.equation.isNotBlank()) Text(text = ext.equation, style = TabularMonoBody)
+            if (ext.errorAnalysis.isNotBlank()) Text(text = ext.errorAnalysis, style = MaterialTheme.typography.bodySmall)
+            Button(
+                onClick = onApply,
+                modifier = Modifier.fillMaxWidth().testTag("tag_ai_apply_btn"),
+            ) {
+                Text(stringResource(R.string.stoich_ai_apply_btn))
             }
         }
     }

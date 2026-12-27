@@ -50,7 +50,10 @@ object WorksheetExporter {
         titrations: List<SavedTitrationEntity>,
     ): String {
         val sb = StringBuilder()
-        sb.appendLine("Section,ID,Title,FormulaOrSystem,MolarMassOrAnalyteM,EquationOrIndicator,LimitingOrEqVolMl,YieldOrEqPh,Notes")
+        sb.appendLine(
+            "Section,ID,Title,FormulaOrSystem,MolarMassOrAnalyteM," +
+                "EquationOrIndicator,LimitingOrEqVolMl,YieldOrEqPh,Notes",
+        )
         workbooks.forEach { w ->
             val row = listOf(
                 "WORKBOOK",

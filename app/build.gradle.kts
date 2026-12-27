@@ -27,7 +27,8 @@ val resolvedReleaseStoreFile = when {
         val appRelative = file(envKeystorePath)
         if (appRelative.exists()) appRelative else rootProject.file(envKeystorePath)
     }
-    !ksProps.getProperty("storeFile").isNullOrBlank() -> rootProject.file(ksProps.getProperty("storeFile"))
+    !ksProps.getProperty("storeFile").let { it.isNullOrBlank() } ->
+        rootProject.file(ksProps.getProperty("storeFile"))
     else -> null
 }
 
@@ -69,7 +70,7 @@ android {
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
+                "proguard-rules.pro"
             )
             ndk {
                 debugSymbolLevel = "FULL"
@@ -131,7 +132,7 @@ tasks.configureEach {
 tasks.withType<Test>().configureEach {
     systemProperty(
         "robolectric.dependency.repo.url",
-        "https://maven-central.storage-download.googleapis.com/maven2",
+        "https://maven-central.storage-download.googleapis.com/maven2"
     )
 }
 

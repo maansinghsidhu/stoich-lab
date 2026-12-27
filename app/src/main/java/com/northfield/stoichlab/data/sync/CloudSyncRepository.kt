@@ -64,7 +64,7 @@ class CloudSyncRepository(
 
     private fun getTenantAuth(): FirebaseAuth? = runCatching {
         FirebaseAuth.getInstance().apply {
-            tenantId = BuildConfig.FIREBASE_TENANT_ID
+            setTenantId(BuildConfig.FIREBASE_TENANT_ID)
         }
     }.getOrNull()
 
@@ -124,99 +124,8 @@ class CloudSyncRepository(
         }
         _syncState.update { it.copy(isSyncing = true) }
         return@withContext runCatching {
-            var count = 0
-            val workbooks = dao.getAllWorkbooks()
-            workbooks.forEach { w ->
-                db.collection("users").document(uid)
-                    .collection("records").document("lab_workbooks")
-                    .collection("items").document(w.id)
-                    .set(
-                        mapOf(
-                            "id" to w.id,
-                            "title" to w.title,
-                            "formula" to w.formula,
-                            "molarMassGPerMol" to w.molarMassGPerMol,
-                            "equation" to w.equation,
-                            "limitingReagent" to w.limitingReagent,
-                            "theoreticalYieldG" to w.theoreticalYieldG,
-                            "percentYield" to w.percentYield,
-                            "notes" to w.notes,
-                            "updatedAtMillis" to w.updatedAtMillis,
-                        ),
-                        SetOptions.merge(),
-                    ).await()
-                count++
-            }
-            val titrations = dao.getAllTitrations()
-            titrations.forEach { t ->
-                db.collection("users").document(uid)
-                    .collection("records").document("saved_titrations")
-                    .collection("items").document(t.id)
-                    .set(
-                        mapOf(
-                            "id" to t.id,
-                            "title" to t.title,
-                            "systemName" to t.systemName,
-                            "analyteMolarity" to t.analyteMolarity,
-                            "analyteVolumeMl" to t.analyteVolumeMl,
-                            "titrantMolarity" to t.titrantMolarity,
-                            "pka" to t.pka,
-                            "eqVolumeMl" to t.eqVolumeMl,
-                            "eqPh" to t.eqPh,
-                            "indicator" to t.indicator,
-                            "updatedAtMillis" to t.updatedAtMillis,
-                        ),
-                        SetOptions.merge(),
-                    ).await()
-                count++
-            }
-
-            // Pull remote workbooks if any exist
-            val remoteWorkbooks = db.collection("users").document(uid)
-                .collection("records").document("lab_workbooks")
-                .collection("items").get().await()
-            val mergedWorkbooks = remoteWorkbooks.documents.mapNotNull { doc ->
-                val title = doc.getString("title") ?: return@mapNotNull null
-                LabWorkbookEntity(
-                    id = doc.id,
-                    title = title,
-                    formula = doc.getString("formula").orEmpty(),
-                    molarMassGPerMol = doc.getDouble("molarMassGPerMol") ?: 0.0,
-                    equation = doc.getString("equation").orEmpty(),
-                    limitingReagent = doc.getString("limitingReagent").orEmpty(),
-                    theoreticalYieldG = doc.getDouble("theoreticalYieldG") ?: 0.0,
-                    percentYield = doc.getDouble("percentYield"),
-                    notes = doc.getString("notes").orEmpty(),
-                    updatedAtMillis = doc.getLong("updatedAtMillis") ?: System.currentTimeMillis(),
-                )
-            }
-            if (mergedWorkbooks.isNotEmpty()) {
-                dao.upsertWorkbooks(mergedWorkbooks)
-            }
-            val remoteTitrations = db.collection("users").document(uid)
-                .collection("records").document("saved_titrations")
-                .collection("items").get().await()
-            val mergedTitrations = remoteTitrations.documents.mapNotNull { doc ->
-                val title = doc.getString("title") ?: return@mapNotNull null
-                SavedTitrationEntity(
-                    id = doc.id,
-                    title = title,
-                    systemName = doc.getString("systemName").orEmpty(),
-                    analyteMolarity = doc.getDouble("analyteMolarity") ?: 0.1,
-                    analyteVolumeMl = doc.getDouble("analyteVolumeMl") ?: 25.0,
-                    titrantMolarity = doc.getDouble("titrantMolarity") ?: 0.1,
-                    pka = doc.getDouble("pka") ?: 4.76,
-                    eqVolumeMl = doc.getDouble("eqVolumeMl") ?: 25.0,
-                    eqPh = doc.getDouble("eqPh") ?: 7.0,
-                    indicator = doc.getString("indicator").orEmpty(),
-                    updatedAtMillis = doc.getLong("updatedAtMillis") ?: System.currentTimeMillis(),
-                )
-            }
-            if (mergedTitrations.isNotEmpty()) {
-                dao.upsertTitrations(mergedTitrations)
-            }
-
-            // Record last sync preference metadata
+            val count = pushLocalRecords(db, uid)
+            pullRemoteRecords(db, uid)
             db.collection("users").document(uid)
                 .collection("preferences").document("app_settings")
                 .set(
@@ -225,16 +134,104 @@ class CloudSyncRepository(
                 ).await()
 
             _syncState.update {
-                it.copy(
-                    isSyncing = false,
-                    lastSyncMessage = "Synced $count records",
-                )
+                it.copy(isSyncing = false, lastSyncMessage = "Synced $count records")
             }
             count
         }.onFailure { err ->
             _syncState.update { it.copy(isSyncing = false, lastSyncMessage = err.message) }
         }
     }
+
+    private suspend fun pushLocalRecords(db: FirebaseFirestore, uid: String): Int {
+        var count = 0
+        dao.getAllWorkbooks().forEach { w ->
+            db.collection("users").document(uid)
+                .collection("records").document("lab_workbooks")
+                .collection("items").document(w.id)
+                .set(workbookToMap(w), SetOptions.merge())
+                .await()
+            count++
+        }
+        dao.getAllTitrations().forEach { t ->
+            db.collection("users").document(uid)
+                .collection("records").document("saved_titrations")
+                .collection("items").document(t.id)
+                .set(titrationToMap(t), SetOptions.merge())
+                .await()
+            count++
+        }
+        return count
+    }
+
+    private suspend fun pullRemoteRecords(db: FirebaseFirestore, uid: String) {
+        val remoteWorkbooks = db.collection("users").document(uid)
+            .collection("records").document("lab_workbooks")
+            .collection("items").get().await()
+        val mergedWorkbooks = remoteWorkbooks.documents.mapNotNull { doc ->
+            val title = doc.getString("title") ?: return@mapNotNull null
+            LabWorkbookEntity(
+                id = doc.id,
+                title = title,
+                formula = doc.getString("formula").orEmpty(),
+                molarMassGPerMol = doc.getDouble("molarMassGPerMol") ?: 0.0,
+                equation = doc.getString("equation").orEmpty(),
+                limitingReagent = doc.getString("limitingReagent").orEmpty(),
+                theoreticalYieldG = doc.getDouble("theoreticalYieldG") ?: 0.0,
+                percentYield = doc.getDouble("percentYield"),
+                notes = doc.getString("notes").orEmpty(),
+                updatedAtMillis = doc.getLong("updatedAtMillis") ?: System.currentTimeMillis(),
+            )
+        }
+        if (mergedWorkbooks.isNotEmpty()) dao.upsertWorkbooks(mergedWorkbooks)
+
+        val remoteTitrations = db.collection("users").document(uid)
+            .collection("records").document("saved_titrations")
+            .collection("items").get().await()
+        val mergedTitrations = remoteTitrations.documents.mapNotNull { doc ->
+            val title = doc.getString("title") ?: return@mapNotNull null
+            SavedTitrationEntity(
+                id = doc.id,
+                title = title,
+                systemName = doc.getString("systemName").orEmpty(),
+                analyteMolarity = doc.getDouble("analyteMolarity") ?: 0.1,
+                analyteVolumeMl = doc.getDouble("analyteVolumeMl") ?: 25.0,
+                titrantMolarity = doc.getDouble("titrantMolarity") ?: 0.1,
+                pka = doc.getDouble("pka") ?: 4.76,
+                eqVolumeMl = doc.getDouble("eqVolumeMl") ?: 25.0,
+                eqPh = doc.getDouble("eqPh") ?: 7.0,
+                indicator = doc.getString("indicator").orEmpty(),
+                updatedAtMillis = doc.getLong("updatedAtMillis") ?: System.currentTimeMillis(),
+            )
+        }
+        if (mergedTitrations.isNotEmpty()) dao.upsertTitrations(mergedTitrations)
+    }
+
+    private fun workbookToMap(w: LabWorkbookEntity): Map<String, Any?> = mapOf(
+        "id" to w.id,
+        "title" to w.title,
+        "formula" to w.formula,
+        "molarMassGPerMol" to w.molarMassGPerMol,
+        "equation" to w.equation,
+        "limitingReagent" to w.limitingReagent,
+        "theoreticalYieldG" to w.theoreticalYieldG,
+        "percentYield" to w.percentYield,
+        "notes" to w.notes,
+        "updatedAtMillis" to w.updatedAtMillis,
+    )
+
+    private fun titrationToMap(t: SavedTitrationEntity): Map<String, Any?> = mapOf(
+        "id" to t.id,
+        "title" to t.title,
+        "systemName" to t.systemName,
+        "analyteMolarity" to t.analyteMolarity,
+        "analyteVolumeMl" to t.analyteVolumeMl,
+        "titrantMolarity" to t.titrantMolarity,
+        "pka" to t.pka,
+        "eqVolumeMl" to t.eqVolumeMl,
+        "eqPh" to t.eqPh,
+        "indicator" to t.indicator,
+        "updatedAtMillis" to t.updatedAtMillis,
+    )
 
     suspend fun saveReactionPreset(preset: ReactionPresetEntity) {
         dao.upsertPreset(preset)

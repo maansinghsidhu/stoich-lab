@@ -55,55 +55,69 @@ object ChemicalFormulaParser {
             return FormulaParseResult.Error("Formula exceeds $MAX_FORMULA_LEN characters.")
         }
 
-        val hydrateSegments = trimmed.split('·', '*', '.')
         val totalCounts = LinkedHashMap<String, Int>()
-
-        for (rawSegment in hydrateSegments) {
-            if (rawSegment.isEmpty()) {
-                return FormulaParseResult.Error("Empty hydrate segment in '$rawFormula'.")
-            }
-            var idx = 0
-            var segmentMultiplier = 1
-            while (idx < rawSegment.length && rawSegment[idx].isDigit()) {
-                idx++
-            }
-            if (idx > 0) {
-                val parsed = rawSegment.substring(0, idx).toIntOrNull()
-                    ?: return FormulaParseResult.Error("Hydrate multiplier too large.")
-                if (parsed <= 0 || parsed > MAX_MULTIPLIER) {
-                    return FormulaParseResult.Error("Invalid hydrate multiplier: $parsed.")
-                }
-                segmentMultiplier = parsed
-            }
-            val body = rawSegment.substring(idx)
-            if (body.isEmpty()) {
-                return FormulaParseResult.Error("Missing formula after multiplier in '$rawSegment'.")
-            }
-            val segmentCounts = parseSegment(body)
-                ?: return FormulaParseResult.Error("Invalid syntax or unknown element in '$rawSegment'.")
-            for ((symbol, count) in segmentCounts) {
-                val added = count.toLong() * segmentMultiplier.toLong()
-                val prev = totalCounts[symbol] ?: 0
-                val total = prev.toLong() + added
-                if (total > Int.MAX_VALUE / 2) {
-                    return FormulaParseResult.Error("Atom count overflow.")
-                }
-                totalCounts[symbol] = total.toInt()
-            }
+        for (rawSegment in trimmed.split('·', '*', '.')) {
+            val err = parseHydrateSegment(rawSegment, rawFormula, totalCounts)
+            if (err != null) return err
         }
 
         if (totalCounts.isEmpty()) {
             return FormulaParseResult.Error("No chemical elements found.")
         }
+        return buildSuccessResult(rawFormula.trim(), totalCounts)
+    }
 
+    private fun parseHydrateSegment(
+        rawSegment: String,
+        rawFormula: String,
+        totalCounts: MutableMap<String, Int>,
+    ): FormulaParseResult.Error? {
+        if (rawSegment.isEmpty()) {
+            return FormulaParseResult.Error("Empty hydrate segment in '$rawFormula'.")
+        }
+        var idx = 0
+        while (idx < rawSegment.length && rawSegment[idx].isDigit()) {
+            idx++
+        }
+        val segmentMultiplier = if (idx > 0) {
+            val parsed = rawSegment.substring(0, idx).toIntOrNull()
+                ?: return FormulaParseResult.Error("Hydrate multiplier too large.")
+            if (parsed <= 0 || parsed > MAX_MULTIPLIER) {
+                return FormulaParseResult.Error("Invalid hydrate multiplier: $parsed.")
+            }
+            parsed
+        } else {
+            1
+        }
+        val body = rawSegment.substring(idx)
+        if (body.isEmpty()) {
+            return FormulaParseResult.Error("Missing formula after multiplier in '$rawSegment'.")
+        }
+        val segmentCounts = SegmentParser(body).parseRoot()
+            ?: return FormulaParseResult.Error("Invalid syntax or unknown element in '$rawSegment'.")
+        for ((symbol, count) in segmentCounts) {
+            val total = (totalCounts[symbol] ?: 0).toLong() + count.toLong() * segmentMultiplier.toLong()
+            if (total > Int.MAX_VALUE / 2) {
+                return FormulaParseResult.Error("Atom count overflow.")
+            }
+            totalCounts[symbol] = total.toInt()
+        }
+        return null
+    }
+
+    private fun buildSuccessResult(
+        formula: String,
+        totalCounts: Map<String, Int>,
+    ): FormulaParseResult {
         var molarMass = 0.0
-        val breakdown = totalCounts.entries.map { (symbol, count) ->
+        val triples = totalCounts.entries.map { (symbol, count) ->
             val el = PeriodicTableData.bySymbol(symbol)
                 ?: return FormulaParseResult.Error("Unknown element '$symbol'.")
             val subtotal = el.atomicMass * count
             molarMass += subtotal
             Triple(el, count, subtotal)
-        }.map { (el, count, subtotal) ->
+        }
+        val breakdown = triples.map { (el, count, subtotal) ->
             ElementMassFraction(
                 symbol = el.symbol,
                 name = el.name,
@@ -112,18 +126,12 @@ object ChemicalFormulaParser {
                 percentByMass = if (molarMass > 0.0) (subtotal / molarMass) * 100.0 else 0.0,
             )
         }
-
         return FormulaParseResult.Success(
-            formula = rawFormula.trim(),
+            formula = formula,
             molarMass = molarMass,
             elementCounts = totalCounts,
             breakdown = breakdown,
         )
-    }
-
-    private fun parseSegment(segment: String): Map<String, Int>? {
-        val parser = SegmentParser(segment)
-        return parser.parseRoot()
     }
 
     private class SegmentParser(private val text: String) {
@@ -154,8 +162,7 @@ object ChemicalFormulaParser {
                 } else if (ch in 'A'..'Z') {
                     val symbol = readElementSymbol() ?: return null
                     val mult = readMultiplier() ?: return null
-                    val prev = counts[symbol] ?: 0
-                    val sum = prev.toLong() + mult.toLong()
+                    val sum = (counts[symbol] ?: 0).toLong() + mult.toLong()
                     if (sum > Int.MAX_VALUE / 2) return null
                     counts[symbol] = sum.toInt()
                 } else {
@@ -182,8 +189,6 @@ object ChemicalFormulaParser {
             if (PeriodicTableData.bySymbol(candidate) != null) {
                 return candidate
             }
-            // Support concatenated valid elements like CoO -> Co + O if needed, though Co is valid;
-            // if 2+ lowercase letters formed an unknown symbol, backtrack to 2-char or 1-char symbol.
             if (candidate.length > 2) {
                 val twoChar = candidate.substring(0, 2)
                 if (PeriodicTableData.bySymbol(twoChar) != null) {
@@ -218,8 +223,7 @@ object ChemicalFormulaParser {
             multiplier: Int,
         ) {
             for ((symbol, count) in addition) {
-                val prev = target[symbol] ?: 0
-                target[symbol] = prev + count * multiplier
+                target[symbol] = (target[symbol] ?: 0) + count * multiplier
             }
         }
     }
