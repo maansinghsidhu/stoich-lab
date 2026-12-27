@@ -60,6 +60,7 @@ import com.northfield.stoichlab.ui.screens.WorkbooksCallbacks
 import com.northfield.stoichlab.ui.screens.WorkbooksScreen
 import com.northfield.stoichlab.ui.theme.StoichLabTheme
 import com.northfield.stoichlab.ui.theme.TabularMonoBody
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import java.io.File
 import java.util.Locale
@@ -176,11 +177,7 @@ private fun WorkbenchContent(
                 onActualYieldChange = { viewModel.updateEquationWorkbench(actualYield = it) },
                 onSaveWorkbook = viewModel::saveCurrentStoichWorkbook,
                 onShareLimitingCsv = {
-                    scope.launch {
-                        viewModel.buildExportFile(ExportFormat.LIMITING_CSV)?.let {
-                            shareFile(context, it, "text/csv")
-                        }
-                    }
+                    exportAndShare(context, scope, viewModel, ExportFormat.LIMITING_CSV, "text/csv")
                 },
                 onAiNotesChange = viewModel::setAiNotesInput,
                 onRunAi = viewModel::runAiAnalysis,
@@ -222,25 +219,13 @@ private fun WorkbenchContent(
                 onDeleteWorkbook = { viewModel.deleteRecord(it, isTitration = false) },
                 onDeleteTitration = { viewModel.deleteRecord(it, isTitration = true) },
                 onExportCsv = {
-                    scope.launch {
-                        viewModel.buildExportFile(ExportFormat.WORKBOOKS_CSV)?.let {
-                            shareFile(context, it, "text/csv")
-                        }
-                    }
+                    exportAndShare(context, scope, viewModel, ExportFormat.WORKBOOKS_CSV, "text/csv")
                 },
                 onExportJson = {
-                    scope.launch {
-                        viewModel.buildExportFile(ExportFormat.BACKUP_JSON)?.let {
-                            shareFile(context, it, "application/json")
-                        }
-                    }
+                    exportAndShare(context, scope, viewModel, ExportFormat.BACKUP_JSON, "application/json")
                 },
                 onExportPdf = {
-                    scope.launch {
-                        viewModel.buildExportFile(ExportFormat.PRELAB_PDF)?.let {
-                            shareFile(context, it, "application/pdf")
-                        }
-                    }
+                    exportAndShare(context, scope, viewModel, ExportFormat.PRELAB_PDF, "application/pdf")
                 },
                 onImportJson = { raw -> viewModel.importBackupJson(raw) },
                 onOpenProSheet = { viewModel.setProSheetVisible(true) },
@@ -427,6 +412,18 @@ private val NavItemSpecs = listOf(
     NavItemSpec(WorkbenchModule.ORBITALS, R.string.nav_orbitals, Icons.Filled.Biotech, "tag_nav_orbitals"),
     NavItemSpec(WorkbenchModule.WORKBOOKS, R.string.nav_workbooks, Icons.Filled.FolderSpecial, "tag_nav_workbooks"),
 )
+
+private fun exportAndShare(
+    context: Context,
+    scope: CoroutineScope,
+    viewModel: StoichLabViewModel,
+    format: ExportFormat,
+    mimeType: String,
+) {
+    scope.launch {
+        viewModel.buildExportFile(format)?.let { shareFile(context, it, mimeType) }
+    }
+}
 
 private fun shareFile(context: Context, file: File, mimeType: String) {
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)

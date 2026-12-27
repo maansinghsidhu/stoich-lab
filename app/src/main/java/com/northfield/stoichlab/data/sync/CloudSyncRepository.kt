@@ -164,54 +164,63 @@ class CloudSyncRepository(
     }
 
     private suspend fun pullRemoteRecords(db: FirebaseFirestore, uid: String) {
-        val localWorkbooksById = dao.getAllWorkbooks().associateBy { it.id }
-        val remoteWorkbooks = db.collection("users").document(uid)
-            .collection("records").document("lab_workbooks")
-            .collection("items").get().await()
+        val localWorkbooks = dao.getAllWorkbooks().associateBy { it.id }
+        val remoteWorkbooks = recordsCollection(db, uid, "lab_workbooks").get().await()
         val mergedWorkbooks = remoteWorkbooks.documents.mapNotNull { doc ->
-            val title = doc.getString("title") ?: return@mapNotNull null
-            val remoteTs = doc.getLong("updatedAtMillis") ?: 0L
-            val localTs = localWorkbooksById[doc.id]?.updatedAtMillis ?: -1L
-            if (remoteTs <= localTs) return@mapNotNull null
-            LabWorkbookEntity(
-                id = doc.id,
-                title = title,
-                formula = doc.getString("formula").orEmpty(),
-                molarMassGPerMol = doc.getDouble("molarMassGPerMol") ?: 0.0,
-                equation = doc.getString("equation").orEmpty(),
-                limitingReagent = doc.getString("limitingReagent").orEmpty(),
-                theoreticalYieldG = doc.getDouble("theoreticalYieldG") ?: 0.0,
-                percentYield = doc.getDouble("percentYield"),
-                notes = doc.getString("notes").orEmpty(),
-                updatedAtMillis = remoteTs,
-            )
+            parseWorkbookIfNewer(doc.id, doc.data, localWorkbooks[doc.id]?.updatedAtMillis ?: -1L)
         }
         if (mergedWorkbooks.isNotEmpty()) dao.upsertWorkbooks(mergedWorkbooks)
 
-        val localTitrationsById = dao.getAllTitrations().associateBy { it.id }
-        val remoteTitrations = db.collection("users").document(uid)
-            .collection("records").document("saved_titrations")
-            .collection("items").get().await()
+        val localTitrations = dao.getAllTitrations().associateBy { it.id }
+        val remoteTitrations = recordsCollection(db, uid, "saved_titrations").get().await()
         val mergedTitrations = remoteTitrations.documents.mapNotNull { doc ->
-            val title = doc.getString("title") ?: return@mapNotNull null
-            val remoteTs = doc.getLong("updatedAtMillis") ?: 0L
-            val localTs = localTitrationsById[doc.id]?.updatedAtMillis ?: -1L
-            if (remoteTs <= localTs) return@mapNotNull null
-            SavedTitrationEntity(
-                id = doc.id,
-                title = title,
-                systemName = doc.getString("systemName").orEmpty(),
-                analyteMolarity = doc.getDouble("analyteMolarity") ?: 0.1,
-                analyteVolumeMl = doc.getDouble("analyteVolumeMl") ?: 25.0,
-                titrantMolarity = doc.getDouble("titrantMolarity") ?: 0.1,
-                pka = doc.getDouble("pka") ?: 4.76,
-                eqVolumeMl = doc.getDouble("eqVolumeMl") ?: 25.0,
-                eqPh = doc.getDouble("eqPh") ?: 7.0,
-                indicator = doc.getString("indicator").orEmpty(),
-                updatedAtMillis = remoteTs,
-            )
+            parseTitrationIfNewer(doc.id, doc.data, localTitrations[doc.id]?.updatedAtMillis ?: -1L)
         }
         if (mergedTitrations.isNotEmpty()) dao.upsertTitrations(mergedTitrations)
+    }
+
+    private fun recordsCollection(db: FirebaseFirestore, uid: String, collection: String) =
+        db.collection("users").document(uid)
+            .collection("records").document(collection)
+            .collection("items")
+
+    private fun parseWorkbookIfNewer(id: String, data: Map<String, Any>?, localTs: Long): LabWorkbookEntity? {
+        val map = data ?: return null
+        val title = map["title"] as? String ?: return null
+        val remoteTs = (map["updatedAtMillis"] as? Number)?.toLong() ?: 0L
+        if (remoteTs <= localTs) return null
+        return LabWorkbookEntity(
+            id = id,
+            title = title,
+            formula = (map["formula"] as? String).orEmpty(),
+            molarMassGPerMol = (map["molarMassGPerMol"] as? Number)?.toDouble() ?: 0.0,
+            equation = (map["equation"] as? String).orEmpty(),
+            limitingReagent = (map["limitingReagent"] as? String).orEmpty(),
+            theoreticalYieldG = (map["theoreticalYieldG"] as? Number)?.toDouble() ?: 0.0,
+            percentYield = (map["percentYield"] as? Number)?.toDouble(),
+            notes = (map["notes"] as? String).orEmpty(),
+            updatedAtMillis = remoteTs,
+        )
+    }
+
+    private fun parseTitrationIfNewer(id: String, data: Map<String, Any>?, localTs: Long): SavedTitrationEntity? {
+        val map = data ?: return null
+        val title = map["title"] as? String ?: return null
+        val remoteTs = (map["updatedAtMillis"] as? Number)?.toLong() ?: 0L
+        if (remoteTs <= localTs) return null
+        return SavedTitrationEntity(
+            id = id,
+            title = title,
+            systemName = (map["systemName"] as? String).orEmpty(),
+            analyteMolarity = (map["analyteMolarity"] as? Number)?.toDouble() ?: 0.1,
+            analyteVolumeMl = (map["analyteVolumeMl"] as? Number)?.toDouble() ?: 25.0,
+            titrantMolarity = (map["titrantMolarity"] as? Number)?.toDouble() ?: 0.1,
+            pka = (map["pka"] as? Number)?.toDouble() ?: 4.76,
+            eqVolumeMl = (map["eqVolumeMl"] as? Number)?.toDouble() ?: 25.0,
+            eqPh = (map["eqPh"] as? Number)?.toDouble() ?: 7.0,
+            indicator = (map["indicator"] as? String).orEmpty(),
+            updatedAtMillis = remoteTs,
+        )
     }
 
     suspend fun deleteRemoteRecord(id: String, isTitration: Boolean) = withContext(Dispatchers.IO) {
