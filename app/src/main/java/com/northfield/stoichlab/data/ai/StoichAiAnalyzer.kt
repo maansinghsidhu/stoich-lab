@@ -92,7 +92,9 @@ class StoichAiAnalyzer(private val context: Context) {
             )
         }
 
-        val eqRegex = Regex("([A-Za-z0-9()\\[\\]·.*+\\s]+(?:->|→|=>|=)[A-Za-z0-9()\\[\\]·.*+\\s]+)")
+        val term = "(?:\\d+)?[A-Z][A-Za-z0-9()\\[\\]·.*]*"
+        val side = "$term(?:\\s*\\+\\s*$term)*"
+        val eqRegex = Regex("($side\\s*(?:->|→|=>|=)\\s*$side)")
         val eqMatch = eqRegex.find(trimmed)?.value?.trim().orEmpty()
         val normalizedEq = eqMatch.replace("→", "->").replace("=>", "->").replace("=", "->")
 
