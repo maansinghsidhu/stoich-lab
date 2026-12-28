@@ -37,6 +37,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -45,6 +46,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.northfield.stoichlab.R
@@ -58,6 +60,8 @@ import com.northfield.stoichlab.ui.screens.WorkbooksCallbacks
 import com.northfield.stoichlab.ui.screens.WorkbooksScreen
 import com.northfield.stoichlab.ui.theme.StoichLabTheme
 import com.northfield.stoichlab.ui.theme.TabularMonoBody
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import java.io.File
 import java.util.Locale
 
@@ -141,6 +145,7 @@ private fun WorkbenchContent(
     viewModel: StoichLabViewModel,
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val stoichState by viewModel.stoichState.collectAsState()
     val titrationState by viewModel.titrationState.collectAsState()
     val orbitalState by viewModel.orbitalState.collectAsState()
@@ -172,9 +177,7 @@ private fun WorkbenchContent(
                 onActualYieldChange = { viewModel.updateEquationWorkbench(actualYield = it) },
                 onSaveWorkbook = viewModel::saveCurrentStoichWorkbook,
                 onShareLimitingCsv = {
-                    viewModel.buildExportFile(ExportFormat.LIMITING_CSV)?.let {
-                        shareFile(context, it, "text/csv")
-                    }
+                    exportAndShare(context, scope, viewModel, ExportFormat.LIMITING_CSV, "text/csv")
                 },
                 onAiNotesChange = viewModel::setAiNotesInput,
                 onRunAi = viewModel::runAiAnalysis,
@@ -216,19 +219,13 @@ private fun WorkbenchContent(
                 onDeleteWorkbook = { viewModel.deleteRecord(it, isTitration = false) },
                 onDeleteTitration = { viewModel.deleteRecord(it, isTitration = true) },
                 onExportCsv = {
-                    viewModel.buildExportFile(ExportFormat.WORKBOOKS_CSV)?.let {
-                        shareFile(context, it, "text/csv")
-                    }
+                    exportAndShare(context, scope, viewModel, ExportFormat.WORKBOOKS_CSV, "text/csv")
                 },
                 onExportJson = {
-                    viewModel.buildExportFile(ExportFormat.BACKUP_JSON)?.let {
-                        shareFile(context, it, "application/json")
-                    }
+                    exportAndShare(context, scope, viewModel, ExportFormat.BACKUP_JSON, "application/json")
                 },
                 onExportPdf = {
-                    viewModel.buildExportFile(ExportFormat.PRELAB_PDF)?.let {
-                        shareFile(context, it, "application/pdf")
-                    }
+                    exportAndShare(context, scope, viewModel, ExportFormat.PRELAB_PDF, "application/pdf")
                 },
                 onImportJson = { raw -> viewModel.importBackupJson(raw) },
                 onOpenProSheet = { viewModel.setProSheetVisible(true) },
@@ -254,7 +251,14 @@ private fun WorkbenchBottomBar(
                 selected = activeModule == item.module,
                 onClick = { onSelect(item.module) },
                 icon = { Icon(item.icon, contentDescription = null) },
-                label = { Text(stringResource(item.labelRes)) },
+                label = {
+                    Text(
+                        text = stringResource(item.labelRes),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
                 modifier = Modifier.testTag(item.testTag),
             )
         }
@@ -275,7 +279,14 @@ private fun WorkbenchSideRail(
                 selected = activeModule == item.module,
                 onClick = { onSelect(item.module) },
                 icon = { Icon(item.icon, contentDescription = null) },
-                label = { Text(stringResource(item.labelRes)) },
+                label = {
+                    Text(
+                        text = stringResource(item.labelRes),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
                 modifier = Modifier.testTag(item.testTag),
             )
         }
@@ -401,6 +412,18 @@ private val NavItemSpecs = listOf(
     NavItemSpec(WorkbenchModule.ORBITALS, R.string.nav_orbitals, Icons.Filled.Biotech, "tag_nav_orbitals"),
     NavItemSpec(WorkbenchModule.WORKBOOKS, R.string.nav_workbooks, Icons.Filled.FolderSpecial, "tag_nav_workbooks"),
 )
+
+private fun exportAndShare(
+    context: Context,
+    scope: CoroutineScope,
+    viewModel: StoichLabViewModel,
+    format: ExportFormat,
+    mimeType: String,
+) {
+    scope.launch {
+        viewModel.buildExportFile(format)?.let { shareFile(context, it, mimeType) }
+    }
+}
 
 private fun shareFile(context: Context, file: File, mimeType: String) {
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)

@@ -1,0 +1,31 @@
+appId: com.northfield.stoichlab
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "tag_nav_titration"
+- assertVisible:
+    id: "tag_titration_eq_summary"
+- assertVisible:
+    id: "tag_titration_canvas"
+- tapOn:
+    id: "tag_titration_sys_STRONG_ACID_STRONG_BASE"
+- assertVisible:
+    text: ".*25\\.00 mL.*7\\.00.*"
+- tapOn:
+    id: "tag_titration_sys_WEAK_ACID_STRONG_BASE"
+- assertVisible:
+    id: "tag_titration_scrub_readout"
+- swipe:
+    from:
+      id: "tag_titration_canvas"
+    direction: LEFT
+- assertVisible:
+    id: "tag_titration_scrub_readout"
+- scrollUntilVisible:
+    element:
+      id: "tag_save_titration_btn"
+    direction: DOWN
+- tapOn:
+    id: "tag_save_titration_btn"
+- takeScreenshot: "02-titration-curve-equivalence"

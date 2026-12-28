@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +61,9 @@ import com.northfield.stoichlab.data.prefs.AppPreferences
 import com.northfield.stoichlab.data.prefs.ThemeMode
 import com.northfield.stoichlab.data.sync.SyncState
 import com.northfield.stoichlab.ui.theme.TabularMonoBody
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 private const val PRIVACY_POLICY_URL =
@@ -75,16 +79,21 @@ fun WorkbooksScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var pendingDelete by remember { mutableStateOf<Triple<String, String, Boolean>?>(null) }
 
     val importLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri ->
         if (uri != null) {
-            val text = context.contentResolver.openInputStream(uri)?.use { stream ->
-                WorksheetExporter.readBoundedStreamText(stream)
+            scope.launch {
+                val text = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { stream ->
+                        WorksheetExporter.readBoundedStreamText(stream)
+                    }
+                }
+                if (text != null) callbacks.onImportJson(text)
             }
-            if (text != null) callbacks.onImportJson(text)
         }
     }
 
@@ -402,7 +411,10 @@ private fun PreferencesAndSyncCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 if (syncState.signedInEmail == null) {
                     OutlinedButton(
                         onClick = { if (activity != null) callbacks.onSignInGoogle(activity) },

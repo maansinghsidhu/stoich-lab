@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -216,82 +217,110 @@ private fun TitrationControlsCard(
     }
 }
 
+private data class TitrationInputSpec(
+    val labelRes: Int,
+    val value: String,
+    val testTag: String,
+    val enabled: Boolean,
+    val onChange: (String) -> Unit,
+)
+
 @Composable
 private fun TitrationNumericInputs(
     state: TitrationWorkbenchState,
     onUpdateInputs: (String, String, String, String, Boolean) -> Unit,
 ) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(
-            value = state.analyteMolarityInput,
-            onValueChange = {
-                onUpdateInputs(
-                    it,
-                    state.analyteVolumeInput,
-                    state.titrantMolarityInput,
-                    state.pkaInput,
-                    state.includeDiproticOverlay,
+    val specs = listOf(
+        TitrationInputSpec(R.string.titration_analyte_molarity, state.analyteMolarityInput, "tag_titration_ma", true) {
+            onUpdateInputs(
+                it,
+                state.analyteVolumeInput,
+                state.titrantMolarityInput,
+                state.pkaInput,
+                state.includeDiproticOverlay,
+            )
+        },
+        TitrationInputSpec(R.string.titration_analyte_volume, state.analyteVolumeInput, "tag_titration_va", true) {
+            onUpdateInputs(
+                state.analyteMolarityInput,
+                it,
+                state.titrantMolarityInput,
+                state.pkaInput,
+                state.includeDiproticOverlay,
+            )
+        },
+        TitrationInputSpec(R.string.titration_titrant_molarity, state.titrantMolarityInput, "tag_titration_mb", true) {
+            onUpdateInputs(
+                state.analyteMolarityInput,
+                state.analyteVolumeInput,
+                it,
+                state.pkaInput,
+                state.includeDiproticOverlay,
+            )
+        },
+        TitrationInputSpec(
+            R.string.titration_pka_label,
+            state.pkaInput,
+            "tag_titration_pka",
+            state.system != TitrationSystem.STRONG_ACID_STRONG_BASE,
+        ) {
+            onUpdateInputs(
+                state.analyteMolarityInput,
+                state.analyteVolumeInput,
+                state.titrantMolarityInput,
+                it,
+                state.includeDiproticOverlay,
+            )
+        },
+    )
+    if (LocalDensity.current.fontScale > 1.25f) {
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            specs.forEach { spec ->
+                TitrationNumberField(
+                    spec.value,
+                    spec.onChange,
+                    spec.labelRes,
+                    spec.testTag,
+                    Modifier.fillMaxWidth(),
+                    spec.enabled,
                 )
-            },
-            label = { Text(stringResource(R.string.titration_analyte_molarity)) },
-            singleLine = true,
-            textStyle = TabularMonoBody,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            modifier = Modifier.weight(1f).testTag("tag_titration_ma"),
-        )
-        OutlinedTextField(
-            value = state.analyteVolumeInput,
-            onValueChange = {
-                onUpdateInputs(
-                    state.analyteMolarityInput,
-                    it,
-                    state.titrantMolarityInput,
-                    state.pkaInput,
-                    state.includeDiproticOverlay,
-                )
-            },
-            label = { Text(stringResource(R.string.titration_analyte_volume)) },
-            singleLine = true,
-            textStyle = TabularMonoBody,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            modifier = Modifier.weight(1f).testTag("tag_titration_va"),
-        )
+            }
+        }
+    } else {
+        specs.chunked(2).forEach { pair ->
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { spec ->
+                    TitrationNumberField(
+                        spec.value,
+                        spec.onChange,
+                        spec.labelRes,
+                        spec.testTag,
+                        Modifier.weight(1f),
+                        spec.enabled,
+                    )
+                }
+            }
+        }
     }
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(
-            value = state.titrantMolarityInput,
-            onValueChange = {
-                onUpdateInputs(
-                    state.analyteMolarityInput,
-                    state.analyteVolumeInput,
-                    it,
-                    state.pkaInput,
-                    state.includeDiproticOverlay,
-                )
-            },
-            label = { Text(stringResource(R.string.titration_titrant_molarity)) },
-            singleLine = true,
-            textStyle = TabularMonoBody,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            modifier = Modifier.weight(1f).testTag("tag_titration_mb"),
-        )
-        OutlinedTextField(
-            value = state.pkaInput,
-            onValueChange = {
-                onUpdateInputs(
-                    state.analyteMolarityInput,
-                    state.analyteVolumeInput,
-                    state.titrantMolarityInput,
-                    it,
-                    state.includeDiproticOverlay,
-                )
-            },
-            label = { Text(stringResource(R.string.titration_pka_label)) },
-            singleLine = true,
-            textStyle = TabularMonoBody,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            enabled = state.system != TitrationSystem.STRONG_ACID_STRONG_BASE,
-            modifier = Modifier.weight(1f).testTag("tag_titration_pka"),
-        )
-    }
+}
+
+@Composable
+private fun TitrationNumberField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    labelRes: Int,
+    testTag: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(stringResource(labelRes)) },
+        singleLine = true,
+        enabled = enabled,
+        textStyle = TabularMonoBody,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        modifier = modifier.testTag(testTag),
+    )
 }

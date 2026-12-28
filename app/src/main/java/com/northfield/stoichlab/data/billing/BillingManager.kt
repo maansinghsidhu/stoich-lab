@@ -14,9 +14,11 @@ import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 import com.northfield.stoichlab.data.prefs.PreferencesRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -158,38 +160,39 @@ class BillingManager(
 
     fun queryActivePurchases() {
         if (!billingClient.isReady) return
-        val activeEntitlements = mutableSetOf<String>()
-        var anyPending = false
-        var completedCalls = 0
+        scope.launch {
+            val subsDeferred = CompletableDeferred<Pair<Boolean, List<Purchase>>>()
+            val inappDeferred = CompletableDeferred<Pair<Boolean, List<Purchase>>>()
 
-        fun finishIfDone() {
-            completedCalls++
-            if (completedCalls < 2) return
-            val hasPro = activeEntitlements.any { pid -> ProPlan.entries.any { it.productId == pid } }
+            val subsQuery = QueryPurchasesParams.newBuilder()
+                .setProductType(BillingClient.ProductType.SUBS)
+                .build()
+            val inappQuery = QueryPurchasesParams.newBuilder()
+                .setProductType(BillingClient.ProductType.INAPP)
+                .build()
+
+            billingClient.queryPurchasesAsync(subsQuery) { result, purchases ->
+                subsDeferred.complete((result.responseCode == BillingClient.BillingResponseCode.OK) to purchases)
+            }
+            billingClient.queryPurchasesAsync(inappQuery) { result, purchases ->
+                inappDeferred.complete((result.responseCode == BillingClient.BillingResponseCode.OK) to purchases)
+            }
+
+            val (subsOk, subsPurchases) = subsDeferred.await()
+            val (inappOk, inappPurchases) = inappDeferred.await()
+
+            val activeEntitlements = mutableSetOf<String>()
+            var anyPending = false
+            if (subsOk) handlePurchasesList(subsPurchases, activeEntitlements) { anyPending = true }
+            if (inappOk) handlePurchasesList(inappPurchases, activeEntitlements) { anyPending = true }
+
             _state.update { it.copy(hasPendingPurchase = anyPending) }
-            scope.launch {
+            val hasPro = activeEntitlements.any { pid -> ProPlan.entries.any { it.productId == pid } }
+            if (subsOk && inappOk) {
                 preferencesRepository.setBillingProEntitled(hasPro)
+            } else if (hasPro) {
+                preferencesRepository.setBillingProEntitled(true)
             }
-        }
-
-        val subsQuery = QueryPurchasesParams.newBuilder()
-            .setProductType(BillingClient.ProductType.SUBS)
-            .build()
-        val inappQuery = QueryPurchasesParams.newBuilder()
-            .setProductType(BillingClient.ProductType.INAPP)
-            .build()
-
-        billingClient.queryPurchasesAsync(subsQuery) { result, purchases ->
-            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                handlePurchasesList(purchases, activeEntitlements) { anyPending = true }
-            }
-            finishIfDone()
-        }
-        billingClient.queryPurchasesAsync(inappQuery) { result, purchases ->
-            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                handlePurchasesList(purchases, activeEntitlements) { anyPending = true }
-            }
-            finishIfDone()
         }
     }
 
@@ -261,5 +264,6 @@ class BillingManager(
 
     fun destroy() {
         runCatching { billingClient.endConnection() }
+        scope.cancel()
     }
 }

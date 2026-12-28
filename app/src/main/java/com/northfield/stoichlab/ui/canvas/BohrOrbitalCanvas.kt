@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.northfield.stoichlab.domain.ElementInfo
 import com.northfield.stoichlab.ui.theme.TabularMetricLarge
 import kotlin.math.PI
@@ -59,7 +60,7 @@ fun BohrOrbitalCanvas(
         Canvas(modifier = Modifier.matchParentSize()) {
             val center = Offset(size.width / 2f, size.height / 2f)
             val maxRadius = (size.minDimension / 2f) - 10f
-            val nucleusRadius = 26.dp.toPx()
+            val nucleusRadius = 30.dp.toPx()
             val shellCount = element.shells.size.coerceAtLeast(1)
 
             drawCircle(
@@ -110,12 +111,14 @@ fun BohrOrbitalCanvas(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = element.symbol,
-                style = TabularMetricLarge,
+                style = TabularMetricLarge.copy(fontSize = 19.sp, lineHeight = 22.sp),
+                maxLines = 1,
                 color = onNucleus,
             )
             Text(
                 text = element.atomicNumber.toString(),
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp),
+                maxLines = 1,
                 color = onNucleus,
             )
         }
