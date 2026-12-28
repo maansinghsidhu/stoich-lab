@@ -36,5 +36,7 @@ appId: com.northfield.stoichlab
 - assertVisible:
     id: "tag_pro_sheet_title"
 - takeScreenshot: "04-pro-workbench-sheet"
+- assertVisible:
+    id: "tag_pro_close_btn"
 - tapOn:
     id: "tag_pro_close_btn"
